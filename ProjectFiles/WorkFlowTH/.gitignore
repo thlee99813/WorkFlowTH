@@ -1,0 +1,2 @@
+# Keep the shared materials directory visible with common Unity Temp ignore patterns.
+!/Temp/
