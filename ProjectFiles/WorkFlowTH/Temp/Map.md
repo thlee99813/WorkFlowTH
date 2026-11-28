@@ -1,5 +1,5 @@
-# Shared Materials Map
+# 공유 자료 색인
 
-- [This folder](./) holds concepts, comparisons and test material selected for team review.
-- [Private drafts](../Local/Temp/) stay on the current PC.
-- [Game assets](../../Assets/) hold the final files used by Unity. Use the project's existing asset folders when promoting an approved draft.
+- [공유 자료 폴더](./)에 팀이 함께 검토할 시안, 비교 자료, 테스트 자료를 둔다.
+- [개인 작업 자료 폴더](../Local/Temp/)에 둔 초안은 현재 PC에만 보관한다.
+- 게임에서 사용하기로 정한 파일은 [게임 에셋 폴더](../../Assets/) 아래에서 프로젝트가 이미 사용하는 위치로 복사한다.

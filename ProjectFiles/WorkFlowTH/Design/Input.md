@@ -1,5 +1,5 @@
-# Input
+# 입력
 
-Use the Unity Input System for new input. Inspect the existing InputAction, action asset or PlayerInput component and its active action map. Send intent to the component that owns movement, combat or interaction.
+새 입력 기능은 Unity Input System으로 구현한다. 기존 `InputAction`, 입력 액션 에셋 또는 `PlayerInput` 컴포넌트와 활성 액션 맵을 확인한다. 입력을 받으면 이동, 전투, 상호작용을 담당하는 컴포넌트에 플레이어의 의도를 전달한다.
 
-If an input appears to do nothing, check whether its action fires first. If camera input arrives, continue with [Camera](Camera.md).
+입력에 반응이 없으면 해당 입력 액션이 발생하는지 먼저 확인한다. 카메라 입력이 정상적으로 전달되면 [카메라](Camera.md)에서 다음 확인 항목을 찾는다.

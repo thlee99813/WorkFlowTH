@@ -1,8 +1,10 @@
-# WorkFlowTH Map
+# WorkFlowTH 문서 색인
 
-| When you need to… | Open |
+| 하려는 일 | 열 위치 |
 | --- | --- |
-| Make or review a Unity design decision | [Design map](Design/Map.md) |
-| Find concepts or test material selected for teammates | [Shared materials](Temp/Map.md) |
-| Read or save an explicit personal preference | [LocalAgent.md](Local/LocalAgent.md), created by Setup on this PC |
-| Store private drafts, screenshots or intermediate output | [Private Temp folder](Local/Temp/), created by Setup on this PC |
+| Unity 기능의 구조를 설계하거나 검토한다 | [설계 문서 색인](Design/Map.md) |
+| 팀과 공유할 시안이나 테스트 자료를 찾는다 | [공유 자료 색인](Temp/Map.md) |
+| 사용자가 계속 적용해 달라고 한 지침을 읽거나 기록한다 | [개인 지침](Local/LocalAgent.md) |
+| 개인 초안, 스크린샷, 중간 결과물을 보관한다 | [개인 작업 자료 폴더](Local/Temp/) |
+
+개인 지침과 개인 작업 자료 폴더는 설치할 때 각 PC에 생성된다.

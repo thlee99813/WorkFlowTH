@@ -1,5 +1,5 @@
-# Data and State
+# 데이터와 상태
 
-Keep authored settings in ScriptableObject assets. Put current health, cooldowns and run progress on the runtime instance that owns them. Find the code that creates or restarts the run before changing reset behavior.
+제작 단계에서 정하는 설정값은 `ScriptableObject` 에셋에 둔다. 현재 체력, 재사용 대기시간, 진행도는 해당 상태를 소유한 런타임 인스턴스에 둔다. 초기화 방식을 바꾸기 전에 새 게임을 시작하거나 재시작하는 코드를 찾는다.
 
-For a restart bug, change the value during play, restart through the game's normal entry point and check the initial value on the new run.
+재시작 버그를 확인하려면 플레이 중 값을 바꾼다. 게임에서 제공하는 재시작 기능을 사용한 뒤 새 게임에서 해당 값이 초기값으로 돌아왔는지 확인한다.

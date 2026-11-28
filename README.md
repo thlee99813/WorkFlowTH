@@ -1,25 +1,27 @@
 # WorkFlowTH
 
-A small Windows installer for shared Codex instructions and private preferences in a Unity game jam.
+Unity 게임잼에서 팀 공통 지침과 개인 지침을 함께 쓰기 위한 Windows용 Codex 설치 도구다.
 
-## Install
+## 설치
 
-1. Install Git for Windows. Clone this repository outside the game repository, or download its files together.
-2. On each teammate's PC, drag the Unity project folder onto `Setup.bat`. Alternatively, double-click the batch file and enter the project path. The target must be in a Git working tree and contain `Assets`, `Packages` and `ProjectSettings/ProjectVersion.txt`.
-3. One teammate commits the installed `AGENTS.md` and shared `WorkFlowTH/` files in the game repository. Each teammate runs Setup once per clone to configure their private directory.
-4. Open the Unity project root in Codex and start a new chat.
+1. Git for Windows를 설치한다. 게임 저장소 밖에 WorkFlowTH 저장소를 복제하거나 배포 파일 전체를 내려받는다.
+2. 각 팀원은 Unity 프로젝트 폴더를 `Setup.bat` 위로 끌어 놓는다. 배치 파일을 더블클릭한 뒤 경로를 입력해도 된다. 대상 폴더는 Git 작업 트리 안에 있어야 하며 `Assets`, `Packages`, `ProjectSettings/ProjectVersion.txt`를 포함해야 한다.
+3. 팀원 한 명이 설치된 `AGENTS.md`와 `WorkFlowTH/`의 공유 파일을 게임 저장소에 커밋한다. 개인 폴더를 설정하려면 각자 복제본마다 설치기를 한 번 실행한다.
+4. Codex에서 Unity 프로젝트 루트를 열고 새 채팅을 시작한다.
 
-From a terminal, run `Setup.bat "D:\Games\Jam Game"`. The installer uses Windows PowerShell and Git. It accepts a Unity project nested inside a larger Git repository.
+터미널에서 실행할 때는 `.\Setup.bat "D:\Games\Jam Game"`처럼 경로를 지정한다. 설치기는 Windows PowerShell과 Git을 사용한다. Unity 프로젝트가 Git 저장소의 하위 폴더에 있어도 설치할 수 있다.
 
-## Contents
+## 구성
 
-- [ProjectFiles/AGENTS.md](ProjectFiles/AGENTS.md) contains the shared team agreement.
-- [ProjectFiles/WorkFlowTH/Map.md](ProjectFiles/WorkFlowTH/Map.md) indexes the installed documents and materials.
-- Setup creates `WorkFlowTH/Local/LocalAgent.md` and `WorkFlowTH/Local/Temp/` on each PC after verifying the Git exclusion.
-- `WorkFlowTH/Temp/` holds materials selected for sharing. Commit selected files there. Reinstalling preserves files in both Temp directories.
+- [팀 공통 지침](ProjectFiles/AGENTS.md)에서 작업 방식과 개인 지침의 적용 범위를 확인한다.
+- [문서 색인](ProjectFiles/WorkFlowTH/Map.md)에서 작업에 필요한 설계 문서와 자료 폴더를 찾는다.
+- 설치기는 Git이 개인 폴더를 제외하는지 확인한 뒤 각 PC에 `WorkFlowTH/Local/LocalAgent.md`와 `WorkFlowTH/Local/Temp/`를 만든다.
+- 팀원과 공유할 자료는 `WorkFlowTH/Temp/`에 두고 필요한 파일을 커밋한다. 재설치해도 공유·개인 자료 폴더의 파일은 그대로 보존된다.
 
-## Update
+## 업데이트
 
-Update a cloned distribution with `git pull --ff-only`, then run Setup again. It installs missing files and skips matching files. If an installed shared file differs, Setup lists the conflicts before copying anything. Review the installed and incoming files, reconcile the shared changes in the game repository, then rerun Setup. Keep durable changes to team guidance in this distribution's `ProjectFiles/`.
+1. WorkFlowTH를 복제한 폴더에서 `git pull --ff-only`를 실행한다.
+2. 설치기를 다시 실행한다. 대상에 없는 파일만 추가하고 내용이 같으면 건너뛴다.
+3. 기존 공유 파일의 내용이 다르면 설치기가 복사 전에 멈추고 해당 경로를 표시한다. 게임 저장소에서 기존 파일과 새 배포본을 비교해 변경을 반영한 뒤 다시 실행한다. 팀 공통 지침을 계속 배포하려면 WorkFlowTH 원본의 `ProjectFiles/`에도 반영한다.
 
-Check the local exclusion from the Unity project root with `git check-ignore -v -- WorkFlowTH/Local/LocalAgent.md`. The reported rule should cover the personal directory. An existing tracked private file must be reviewed before setup can proceed.
+개인 폴더의 제외 규칙은 Unity 프로젝트 루트에서 `git check-ignore -v -- WorkFlowTH/Local/LocalAgent.md`로 확인한다. Git이 개인 파일을 이미 추적 중이면 설치 전에 해당 파일을 검토한다.

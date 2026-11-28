@@ -1,5 +1,5 @@
-# Camera
+# 카메라
 
-Check the installed Cinemachine version, active camera, Brain and follow or look-at target. Use the existing camera controller for transitions, shake, zoom and target changes.
+설치된 Cinemachine 버전과 활성 카메라, Brain, 추적 대상과 주시 대상을 확인한다. 전환, 흔들림, 줌, 대상 변경은 기존 카메라 컨트롤러에서 처리한다.
 
-Keep input collection and camera behavior separate. Avoid moving Camera.main's transform every frame. For a transition bug, enter the scene through the normal gameplay path and check which camera becomes active.
+입력을 받는 책임과 카메라를 움직이는 책임을 분리한다. `Camera.main`의 트랜스폼을 매 프레임 직접 조작하는 방식은 피한다. 전환 오류가 있으면 실제 플레이 경로로 씬에 진입한 뒤 어느 카메라가 활성화되는지 확인한다.

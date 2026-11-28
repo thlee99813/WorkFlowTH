@@ -1,9 +1,9 @@
-# Design Map
+# 설계 문서 색인
 
-| Question | Open |
+| 확인할 내용 | 열 문서 |
 | --- | --- |
-| Who owns a setting or a value that changes during play? | [Data and state](DataAndState.md) |
-| Which component handles an action, notification or UI update? | [Components and UI](ComponentsAndUI.md) |
-| Which action should receive the player's input? | [Input](Input.md) |
-| Which camera should follow, switch, zoom or shake? | [Camera](Camera.md) |
-| What should run every frame? | [Frame updates](FrameUpdates.md) |
+| 고정 설정과 플레이 중 바뀌는 값은 각각 어디에 두는가? | [데이터와 상태](DataAndState.md) |
+| 행동 실행, 상태 변경 알림, UI 갱신은 어느 컴포넌트가 맡는가? | [컴포넌트와 UI](ComponentsAndUI.md) |
+| 플레이어 입력을 어떤 입력 액션에서 받는가? | [입력](Input.md) |
+| 추적, 전환, 줌, 흔들림은 어느 카메라가 담당하는가? | [카메라](Camera.md) |
+| 어떤 작업을 매 프레임 실행해야 하는가? | [프레임 갱신](FrameUpdates.md) |

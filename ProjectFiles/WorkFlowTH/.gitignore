@@ -1,2 +1,2 @@
-# Keep the shared materials directory visible with common Unity Temp ignore patterns.
+# Unity 프로젝트에서 Temp를 일괄 제외해도 팀 공유 자료 폴더는 추적할 수 있게 한다.
 !/Temp/

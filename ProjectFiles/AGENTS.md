@@ -1,16 +1,16 @@
-# Unity game jam team agreement
+# Unity 게임잼 팀 공통 지침
 
-## Where to start
+## 작업 시작
 
-- Read [the project map](WorkFlowTH/Map.md). Follow the entries relevant to the request. Open a folder's Map.md for navigation.
-- Read `WorkFlowTH/Local/LocalAgent.md` when present. Apply personal preferences within this team agreement. When preferences conflict, apply the shared rule and explain the conflict briefly.
-- Individual requests may update only personal instructions. Keep shared instructions and maps stable during game work. Maintain common rules in the WorkFlowTH distribution.
-- Save a preference only when the user asks for it to persist. Use one-off directions for the current task. Before creating or updating private files, verify the local directory is ignored by Git and the file is untracked. If setup is missing, ask the user to run Setup.bat first.
+- [문서 색인](WorkFlowTH/Map.md)에서 요청에 맞는 항목을 고른다. 하위 폴더에서는 해당 폴더의 `Map.md`를 열어 필요한 문서를 찾는다.
+- `WorkFlowTH/Local/LocalAgent.md`가 있으면 읽는다. 개인 지침과 팀 공통 지침이 충돌하면 공통 지침을 적용하고 그 이유를 짧게 설명한다.
+- 사용자가 앞으로도 적용해 달라고 요청한 내용은 개인 지침에만 기록한다. 일회성 요청은 현재 작업에만 적용한다. 팀 공통 지침과 색인의 개정은 WorkFlowTH 배포 저장소에서 관리한다.
+- 개인 파일을 만들거나 수정하기 전에 Git이 개인 폴더를 제외하는지, 대상 파일이 추적되지 않는지 확인한다. 개인 폴더 설정이 없으면 먼저 `Setup.bat` 실행을 요청한다.
 
-## Working on the game
+## 게임 개발
 
-- Read the relevant code before proposing a change. Start with the owning class, then inspect callers, scenes or serialized references as needed. Identify assumptions explicitly.
-- By default, propose targeted edits. When the user explicitly requests direct edits, describe the files and scope and get confirmation before editing. Report the cause, file, location, before and after snippets, insertion or replacement point, and verification for code changes.
-- Use Unity 6000.3.9f1 as the team baseline. Read ProjectSettings/ProjectVersion.txt for the actual editor version and check existing packages and components.
-- Prefer small changes that the team can playtest during the jam. Give the scene or entry point, trigger and expected result; distinguish performed checks from checks requiring the editor.
-- Use concise, informal Korean in conversation. Keep shared harness documents in English.
+- 수정안을 제시하기 전에 관련 코드를 읽는다. 해당 기능을 담당하는 클래스부터 확인하고, 필요하면 호출부와 씬, 직렬화된 참조를 살펴본다. 추측은 명시한다.
+- 기본적으로 필요한 부분의 수정안을 제시한다. 사용자가 직접 수정을 명시하면 변경할 파일과 범위를 설명하고 확인을 받은 뒤 수정한다. 코드 변경을 설명할 때는 원인, 파일, 수정 위치, 수정 전후 코드, 삽입·교체 지점, 검증 결과를 제시한다.
+- 팀 기준 버전은 Unity 6000.3.9f1이다. 실제 에디터 버전은 `ProjectSettings/ProjectVersion.txt`에서 확인하고 기존 패키지와 컴포넌트를 살펴본다.
+- 게임잼 중 팀원이 직접 플레이해 볼 수 있는 작은 변경을 우선한다. 확인할 씬이나 진입점, 재현 조건, 기대 결과를 적는다. 직접 검증한 항목과 에디터에서 추가 확인할 항목을 구분한다.
+- 대화에서는 간결한 한국어 반말을 쓴다. 팀이 공유하는 WorkFlowTH 문서는 한국어로 작성한다.

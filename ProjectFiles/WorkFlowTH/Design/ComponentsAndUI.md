@@ -1,5 +1,5 @@
-# Components and UI
+# 컴포넌트와 UI
 
-Find the component that owns the state before adding behavior. Let UI read or subscribe to that state. For example, the health component applies damage and reports the resulting health; the health bar displays it.
+기능을 추가하기 전에 해당 상태를 소유한 컴포넌트를 찾는다. UI는 상태를 읽거나 변경 알림을 구독한다. 예를 들어 체력 컴포넌트가 피해를 적용하고 남은 체력을 알리면, 체력 바는 그 값을 표시한다.
 
-Follow existing scene and prefab wiring. Report missing required references with the object and field name. Use an interface when callers already need to invoke the same action on different implementations.
+기존 씬과 프리팹의 연결 방식을 따른다. 필수 참조가 빠지면 오류 메시지에 오브젝트 이름과 필드 이름을 표시한다. 호출부가 서로 다른 구현에서 같은 행동을 실행해야 할 때 인터페이스를 사용한다.

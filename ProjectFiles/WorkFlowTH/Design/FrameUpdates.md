@@ -1,5 +1,5 @@
-# Frame Updates
+# 프레임 갱신
 
-Use Update for small recurring tasks such as timers. Keep input, movement and UI responsibilities in their owning components. Cache reused component references and avoid per-frame searches, LINQ, string building and allocations.
+타이머처럼 가벼운 반복 작업은 `Update`에서 처리한다. 입력, 이동, UI 갱신은 각 기능을 담당하는 컴포넌트에 둔다. 반복해서 쓰는 컴포넌트 참조는 저장해 두고, 매 프레임 검색하거나 LINQ 호출, 문자열 생성, 메모리 할당을 반복하는 방식은 피한다.
 
-Consider a shared tick, coroutine or event when object count, measured cost or debugging difficulty justifies the change.
+오브젝트 수가 늘거나 측정한 실행 비용이 커지거나 디버깅이 어려워지면, 원인에 맞춰 공통 틱 처리, 코루틴, 이벤트를 검토한다.
