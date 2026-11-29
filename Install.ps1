@@ -85,6 +85,16 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Git에서 추적하는 파일 목록을 확인할 수 없어.' }
     if ($tracked) { throw 'Git이 WorkFlowTH/Local 안의 파일을 이미 추적하고 있어. 설치 전에 해당 파일을 확인해 줘.' }
 
+    $inputRoot = ([string]$prefix).TrimEnd('/')
+    if (-not $inputRoot) { $inputRoot = '.' }
+    $dispatcher = Join-Path $PSScriptRoot 'Hooks/pre-commit'
+    $dispatcherText = Read-ComparableText $dispatcher
+    $hookPath = git -C $root rev-parse --path-format=absolute --git-path hooks/pre-commit
+    if ($LASTEXITCODE -ne 0) { throw 'Git pre-commit 위치를 찾을 수 없어.' }
+    $customHooks = git -C $root config --get core.hooksPath
+    if ($LASTEXITCODE -gt 1) { throw 'Git Hook 설정을 읽을 수 없어.' }
+    $manualHook = ($null -ne $customHooks) -or ([IO.File]::Exists($hookPath) -and (Read-ComparableText $hookPath) -cne $dispatcherText)
+
     $source = Join-Path $PSScriptRoot 'ProjectFiles'
     if (-not [IO.File]::Exists((Join-Path $source 'AGENTS.md'))) { throw '배포 폴더에서 ProjectFiles/AGENTS.md를 찾을 수 없어.' }
     $pending = @()
@@ -94,6 +104,7 @@ try {
         $target = Join-Path $root $relative
         Assert-SafeTarget $root $target
         if ([IO.File]::Exists($target)) {
+            if ($relative.Replace('\', '/') -ceq 'WorkFlowTH/Specs/Map.md') { continue }
             if ($file.Extension -eq '.dll') {
                 $matchesSource = [Collections.StructuralComparisons]::StructuralEqualityComparer.Equals(
                     [IO.File]::ReadAllBytes($file.FullName), [IO.File]::ReadAllBytes($target))
@@ -131,6 +142,18 @@ try {
     foreach ($entry in $pending) {
         Publish-File $entry.Target ([IO.File]::ReadAllBytes($entry.Source))
         Write-Host "설치한 파일: $($entry.Name)"
+    }
+    if ($manualHook) {
+        Write-Warning "기존 Hook 설정을 유지했어. 구 Input 차단을 활성화하려면 기존 pre-commit의 성공 경로에 검사 호출을 추가해. README의 '기존 Git Hook'을 확인해. 프로젝트 경로: $inputRoot"
+    } else {
+        $registered = @(git -C $root config --local --get-all workflowth.inputRoot)
+        if ($LASTEXITCODE -gt 1) { throw '입력 Hook 프로젝트 목록을 읽을 수 없어.' }
+        if ($registered -cnotcontains $inputRoot) {
+            git -C $root config --local --add workflowth.inputRoot $inputRoot
+            if ($LASTEXITCODE -ne 0) { throw '입력 Hook 프로젝트를 등록할 수 없어.' }
+        }
+        if (-not [IO.File]::Exists($hookPath)) { Publish-File $hookPath ($utf8.GetBytes($dispatcherText)) }
+        Write-Host 'Git pre-commit 구 Input 검사를 활성화했어.'
     }
     [void][IO.Directory]::CreateDirectory($localTemp)
     if (-not [IO.File]::Exists($localAgent)) {

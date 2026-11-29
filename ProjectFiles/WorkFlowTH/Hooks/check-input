@@ -1,0 +1,17 @@
+#!/bin/sh
+set -eu
+if git diff --cached --quiet --diff-filter=ACMR -- ':(icase,glob)Assets/**/*.cs' \
+    ':(exclude,icase,glob)Assets/Plugins/**' ':(exclude,icase,glob)Assets/ThirdParty/**'; then
+    exit 0
+else
+    status=$?
+    [ "$status" = 1 ] || exit "$status"
+fi
+version=$(sed -n 's/^m_EditorVersion: *//p' ProjectSettings/ProjectVersion.txt | tr -d '\r')
+data=${WORKFLOWTH_UNITY_DATA:-"C:/Program Files/Unity/Hub/Editor/$version/Editor/Data"}
+if [ ! -f "$data/NetCoreRuntime/dotnet.exe" ]; then
+    echo "WorkFlowTH: Unity $version Editor/Data 경로를 WORKFLOWTH_UNITY_DATA로 지정해." >&2
+    exit 1
+fi
+exec "$data/NetCoreRuntime/dotnet.exe" exec --runtimeconfig "$data/DotNetSdkRoslyn/csc.runtimeconfig.json" \
+    WorkFlowTH/Hooks/CheckInput.dll "$data"

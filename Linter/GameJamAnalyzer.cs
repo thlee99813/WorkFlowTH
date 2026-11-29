@@ -18,6 +18,8 @@ namespace WorkFlowTH.Lint
             "WTH002", "상수 표기", "'{0}' 상수를 MAX_ITEM_COUNT처럼 UPPER_SNAKE_CASE로 작성하세요.");
         private static readonly DiagnosticDescriptor _legacyInputRule = Rule(
             "WTH003", "구 입력 API 사용", "UnityEngine.Input.{0} 대신 프로젝트의 Input System 입력 액션을 사용하세요.");
+        private static readonly DiagnosticDescriptor _frameSearchRule = Rule(
+            "WTH004", "프레임마다 씬 검색", "{0}에서 {1}을 직접 호출합니다. Inspector에 연결하거나 초기화할 때 참조를 저장하세요.");
 
         // 대소문자가 없는 한글 식별자도 허용한다.
         private static readonly Regex _fieldPattern = new Regex(@"\A_[\p{Ll}\p{Lo}][\p{L}\p{M}\p{Nd}]*\z");
@@ -25,13 +27,14 @@ namespace WorkFlowTH.Lint
             @"\A[\p{Lu}\p{Lo}][\p{Lu}\p{Lo}\p{M}\p{Nd}]*(_[\p{Lu}\p{Lo}\p{Nd}][\p{Lu}\p{Lo}\p{M}\p{Nd}]*)*\z");
 
         public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics =>
-            ImmutableArray.Create(_privateFieldRule, _constantRule, _legacyInputRule);
+            ImmutableArray.Create(_privateFieldRule, _constantRule, _legacyInputRule, _frameSearchRule);
 
         public override void Initialize(AnalysisContext context)
         {
             context.ConfigureGeneratedCodeAnalysis(GeneratedCodeAnalysisFlags.None);
             context.EnableConcurrentExecution();
             context.RegisterSyntaxNodeAction(CheckVariable, SyntaxKind.VariableDeclarator);
+            context.RegisterOperationAction(CheckFrameSearch, OperationKind.Invocation);
             context.RegisterCompilationStartAction(start =>
             {
                 var input = start.Compilation.GetTypeByMetadataName("UnityEngine.Input");
@@ -80,6 +83,41 @@ namespace WorkFlowTH.Lint
                 rule = _privateFieldRule;
             }
             context.ReportDiagnostic(Diagnostic.Create(rule, variable.Identifier.GetLocation(), name));
+        }
+
+        private static void CheckFrameSearch(OperationAnalysisContext context)
+        {
+            var call = (IInvocationOperation)context.Operation;
+            var target = call.TargetMethod;
+            bool isSearch = target.ContainingType.Name switch
+            {
+                "GameObject" => target.Name is "Find" or "FindWithTag" or "FindGameObjectWithTag" or "FindGameObjectsWithTag",
+                "Object" => target.Name is "FindAnyObjectByType" or "FindFirstObjectByType" or "FindObjectsByType"
+                    or "FindObjectOfType" or "FindObjectsOfType",
+                _ => false
+            };
+            if (!isSearch || target.ContainingAssembly.Name != "UnityEngine.CoreModule"
+                || target.ContainingNamespace.ToDisplayString() != "UnityEngine"
+                || !IsGameScript(call.Syntax.SyntaxTree)) return;
+
+            if (!(context.ContainingSymbol is IMethodSymbol method) || method.IsStatic || !method.ReturnsVoid
+                || method.Parameters.Length != 0 || method.Arity != 0
+                || !(method.Name is "Update" or "LateUpdate" or "FixedUpdate")) return;
+
+            // 콜백으로 넘긴 람다와 지역 함수는 다른 시점에 실행될 수 있다.
+            foreach (var ancestor in call.Syntax.Ancestors())
+            {
+                if (ancestor is AnonymousFunctionExpressionSyntax or LocalFunctionStatementSyntax) return;
+                if (ancestor is MethodDeclarationSyntax) break;
+            }
+
+            for (var type = method.ContainingType.BaseType; type != null; type = type.BaseType)
+            {
+                if (type.Name != "MonoBehaviour" || type.ContainingAssembly.Name != "UnityEngine.CoreModule"
+                    || type.ContainingNamespace.ToDisplayString() != "UnityEngine") continue;
+                context.ReportDiagnostic(Diagnostic.Create(_frameSearchRule, call.Syntax.GetLocation(), method.Name, target.Name));
+                return;
+            }
         }
 
         private static void CheckInput(OperationAnalysisContext context, INamedTypeSymbol input)
