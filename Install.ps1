@@ -10,6 +10,18 @@ function Read-ComparableText([string]$Path) {
     return [IO.File]::ReadAllText($Path).Replace("`r`n", "`n")
 }
 
+function Get-ReleaseHash([string]$Path) {
+    $sha = [Security.Cryptography.SHA256]::Create()
+    try {
+        if ([IO.Path]::GetExtension($Path) -eq '.dll') {
+            $bytes = [IO.File]::ReadAllBytes($Path)
+        } else {
+            $bytes = $utf8.GetBytes((Read-ComparableText $Path))
+        }
+        return [BitConverter]::ToString($sha.ComputeHash($bytes)).Replace('-', '').ToLowerInvariant()
+    } finally { $sha.Dispose() }
+}
+
 function Assert-SafeTarget([string]$Root, [string]$Path) {
     # 경로를 한 단계씩 확인해 정션과 끊어진 링크도 감지한다.
     $itemPath = $Path
@@ -26,6 +38,25 @@ function Assert-SafeTarget([string]$Root, [string]$Path) {
         $itemPath = [IO.Path]::GetDirectoryName($itemPath)
         if (-not $itemPath) { throw "설치 경로가 프로젝트 밖에 있어. 경로: $Path" }
     }
+}
+
+function Merge-ProjectHooks([string]$Existing, [string]$Incoming) {
+    $config = Read-ComparableText $Existing | ConvertFrom-Json
+    $group = (Read-ComparableText $Incoming | ConvertFrom-Json).hooks.PreToolUse[0]
+    if (!$config -or !$config.PSObject.Properties['hooks'] -or $config.hooks -isnot [pscustomobject]) {
+        throw "Codex Hook 설정의 hooks 객체를 확인해 줘: $Existing"
+    }
+    $events = $config.hooks.PSObject.Properties['PreToolUse']
+    if (!$events) {
+        $config.hooks | Add-Member -NotePropertyName PreToolUse -NotePropertyValue @($group)
+    } else {
+        if ($events.Value -isnot [array]) { throw "PreToolUse에 Hook 배열이 필요해: $Existing" }
+        foreach ($entry in $events.Value) {
+            if (($entry | ConvertTo-Json -Depth 100 -Compress) -ceq ($group | ConvertTo-Json -Depth 100 -Compress)) { return }
+        }
+        $events.Value = @($events.Value) + $group
+    }
+    return ,$utf8.GetBytes(($config | ConvertTo-Json -Depth 100) + "`n")
 }
 
 function Add-ExcludeRule([string]$Path, [string]$Pattern) {
@@ -45,13 +76,16 @@ function Add-ExcludeRule([string]$Path, [string]$Pattern) {
     } finally { $stream.Dispose() }
 }
 
-function Publish-File([string]$Path, [byte[]]$Bytes) {
+function Publish-File([string]$Path, [byte[]]$Bytes, [string]$PreviousHash) {
     $directory = [IO.Path]::GetDirectoryName($Path)
     [void][IO.Directory]::CreateDirectory($directory)
     $staged = [IO.Path]::Combine($directory, [IO.Path]::GetRandomFileName())
     try {
         [IO.File]::WriteAllBytes($staged, $Bytes)
-        [IO.File]::Move($staged, $Path)
+        if ($PreviousHash) {
+            if ((Get-ReleaseHash $Path) -ne $PreviousHash) { throw "설치 중 파일이 변경됐어: $Path" }
+            [IO.File]::Replace($staged, $Path, [System.Management.Automation.Language.NullString]::Value)
+        } else { [IO.File]::Move($staged, $Path) }
     } finally {
         if ([IO.File]::Exists($staged)) { [IO.File]::Delete($staged) }
     }
@@ -87,22 +121,27 @@ try {
 
     $inputRoot = ([string]$prefix).TrimEnd('/')
     if (-not $inputRoot) { $inputRoot = '.' }
-    $dispatcher = Join-Path $PSScriptRoot 'Hooks/pre-commit'
-    $dispatcherText = Read-ComparableText $dispatcher
+    $legacy = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'PreviousRelease.json') -Encoding UTF8 -Raw | ConvertFrom-Json
     $hookPath = git -C $root rev-parse --path-format=absolute --git-path hooks/pre-commit
     if ($LASTEXITCODE -ne 0) { throw 'Git pre-commit 위치를 찾을 수 없어.' }
     $customHooks = git -C $root config --get core.hooksPath
     if ($LASTEXITCODE -gt 1) { throw 'Git Hook 설정을 읽을 수 없어.' }
-    $manualHook = ($null -ne $customHooks) -or ([IO.File]::Exists($hookPath) -and (Read-ComparableText $hookPath) -cne $dispatcherText)
+    $oldHook = [IO.File]::Exists($hookPath) -and !$customHooks -and (Get-ReleaseHash $hookPath) -eq $legacy.dispatcher
+    if (!$oldHook -and [IO.File]::Exists($hookPath) -and (Read-ComparableText $hookPath) -match 'WorkFlowTH/Hooks/check-input') {
+        throw "기존 Git Hook에서 WorkFlowTH/Hooks/check-input 호출만 제거하고 재실행해 줘: $hookPath"
+    }
 
     $source = Join-Path $PSScriptRoot 'ProjectFiles'
     if (-not [IO.File]::Exists((Join-Path $source 'AGENTS.md'))) { throw '배포 폴더에서 ProjectFiles/AGENTS.md를 찾을 수 없어.' }
     $pending = @()
+    $obsolete = @()
     $conflicts = @()
     foreach ($file in Get-ChildItem -LiteralPath $source -File -Recurse -Force) {
         $relative = $file.FullName.Substring($source.Length + 1)
         $target = Join-Path $root $relative
         Assert-SafeTarget $root $target
+        $previous = ''
+        $merged = $null
         if ([IO.File]::Exists($target)) {
             if ($relative.Replace('\', '/') -ceq 'WorkFlowTH/Specs/Map.md') { continue }
             if ($file.Extension -eq '.dll') {
@@ -111,14 +150,28 @@ try {
             } else {
                 $matchesSource = (Read-ComparableText $file.FullName) -ceq (Read-ComparableText $target)
             }
-            if (-not $matchesSource) {
-                $conflicts += $relative
-            }
+            if ($matchesSource) { continue }
+            $known = $legacy.files.PSObject.Properties[$relative.Replace('\', '/')]
+            $previous = Get-ReleaseHash $target
+            if ($relative.Replace('\', '/') -ceq '.codex/hooks.json') {
+                $merged = Merge-ProjectHooks $target $file.FullName
+                if ($null -eq $merged) { continue }
+            } elseif (!$known -or $known.Value -notcontains $previous) { $conflicts += $relative; continue }
         } elseif ([IO.Directory]::Exists($target)) {
             $conflicts += $relative
-        } else {
-            $pending += [pscustomobject]@{ Source = $file.FullName; Target = $target; Name = $relative }
+            continue
         }
+        $pending += [pscustomobject]@{ Source = $file.FullName; Target = $target; Name = $relative; Previous = $previous; Merged = $merged }
+    }
+    foreach ($known in $legacy.files.PSObject.Properties) {
+        if (Test-Path -LiteralPath (Join-Path $source $known.Name)) { continue }
+        $target = Join-Path $root $known.Name
+        Assert-SafeTarget $root $target
+        if ([IO.Directory]::Exists($target)) { $conflicts += $known.Name; continue }
+        if (![IO.File]::Exists($target)) { continue }
+        $hash = Get-ReleaseHash $target
+        if ($known.Value -contains $hash) { $obsolete += [pscustomobject]@{ Path = $target; Hash = $hash } }
+        else { $conflicts += $known.Name }
     }
     if ($conflicts.Count) {
         throw ("기존 공유 파일이 배포본과 충돌해. 아래 경로를 확인한 뒤 다시 실행해 줘." + [Environment]::NewLine + ($conflicts -join [Environment]::NewLine))
@@ -140,27 +193,30 @@ try {
 
     Write-Host "설치 대상: $root"
     foreach ($entry in $pending) {
-        Publish-File $entry.Target ([IO.File]::ReadAllBytes($entry.Source))
+        $bytes = $entry.Merged
+        if ($null -eq $bytes) { $bytes = [IO.File]::ReadAllBytes($entry.Source) }
+        Publish-File $entry.Target $bytes $entry.Previous
         Write-Host "설치한 파일: $($entry.Name)"
     }
-    if ($manualHook) {
-        Write-Warning "기존 Hook 설정을 유지했어. 구 Input 차단을 활성화하려면 기존 pre-commit의 성공 경로에 검사 호출을 추가해. README의 '기존 Git Hook'을 확인해. 프로젝트 경로: $inputRoot"
-    } else {
-        $registered = @(git -C $root config --local --get-all workflowth.inputRoot)
-        if ($LASTEXITCODE -gt 1) { throw '입력 Hook 프로젝트 목록을 읽을 수 없어.' }
-        if ($registered -cnotcontains $inputRoot) {
-            git -C $root config --local --add workflowth.inputRoot $inputRoot
-            if ($LASTEXITCODE -ne 0) { throw '입력 Hook 프로젝트를 등록할 수 없어.' }
-        }
-        if (-not [IO.File]::Exists($hookPath)) { Publish-File $hookPath ($utf8.GetBytes($dispatcherText)) }
-        Write-Host 'Git pre-commit 구 Input 검사를 활성화했어.'
+    $registered = @(git -C $root config --local --get-all workflowth.inputRoot)
+    if ($LASTEXITCODE -gt 1) { throw '이전 입력 Hook 설정을 읽을 수 없어.' }
+    if ($registered -ccontains $inputRoot) {
+        git -C $root config --local --fixed-value --unset-all workflowth.inputRoot $inputRoot
+        if ($LASTEXITCODE -ne 0) { throw '이전 입력 Hook 등록을 정리할 수 없어.' }
+    }
+    if ($oldHook -and !@($registered | Where-Object { $_ -cne $inputRoot }).Count -and (Get-ReleaseHash $hookPath) -eq $legacy.dispatcher) {
+        [IO.File]::Delete($hookPath)
+    }
+    foreach ($entry in $obsolete) {
+        if ((Get-ReleaseHash $entry.Path) -ne $entry.Hash) { throw "설치 중 파일이 변경됐어: $($entry.Path)" }
+        [IO.File]::Delete($entry.Path)
     }
     [void][IO.Directory]::CreateDirectory($localTemp)
     if (-not [IO.File]::Exists($localAgent)) {
         Publish-File $localAgent ($utf8.GetBytes("# 개인 지침`n`n이 게임 프로젝트에서 계속 적용할 개인 지침을 기록한다.`n"))
         Write-Host '개인 지침 파일을 만들었어. 경로: WorkFlowTH/Local/LocalAgent.md'
     }
-    Write-Host "설치 완료. 새로 설치한 공유 파일은 $($pending.Count)개야. 기존 개인 파일은 보존했어."
+    Write-Host "설치 완료. 공유 파일 $($pending.Count)개를 반영했어. Codex의 /hooks 또는 설정 > Hooks에서 .env 보호 Hook을 검토하고 신뢰해 줘."
     exit 0
 } catch {
     [Console]::Error.WriteLine("WorkFlowTH 설치 실패. " + $_.Exception.Message)

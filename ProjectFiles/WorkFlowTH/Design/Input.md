@@ -4,7 +4,7 @@
 
 입력에 반응이 없으면 해당 입력 액션이 발생하는지 먼저 확인한다. 카메라 입력이 정상적으로 전달되면 [카메라](Camera.md)에서 다음 확인 항목을 찾는다.
 
-Unity 컴파일 중 `WTH003`은 구 입력 API 사용을 경고한다. 설치된 Git pre-commit Hook은 스테이징된 C#과 직전 커밋을 비교해 새로 추가된 `UnityEngine.Input` 호출·프로퍼티 참조를 차단한다. 표시된 파일과 줄에서 해당 액션을 New Input System으로 바꾸고 다시 스테이징한다. 팀 스크립트는 `Assets/` 아래에서 검사하며 `Assets/Plugins/`와 `Assets/ThirdParty/`는 제외한다.
+Unity 컴파일 중 구 입력 API를 사용하면 `WTH003` 경고를 표시한다.
 
 ## 여러 화면이 같은 입력을 받을 때
 

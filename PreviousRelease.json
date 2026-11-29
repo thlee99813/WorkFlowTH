@@ -1,0 +1,65 @@
+{
+  "dispatcher": "784f39f55c98cbcb4ab34689894d5fe82c70e6fe469a492211c667e4c787a46a",
+  "files": {
+    ".agents/skills/unity-batch-assets/SKILL.md": [
+      "70bcf635295cdd8a0368d460e793277be751cace819b002993e1dddc4e878392"
+    ],
+    ".agents/skills/unity-fix/SKILL.md": [
+      "99a9d1d4664ead021717fc551877b2356bc9622d91f3057e26d62a2060e2f6c5"
+    ],
+    ".agents/skills/unity-rename-field/SKILL.md": [
+      "0cc8aa53dcc1227db3535716cb6cecfdd17443368287c1fb2a218fb9b295333c"
+    ],
+    ".agents/skills/unity-scene-feature/SKILL.md": [
+      "f1a169891030f3883da13df463d57f43aac2d5e9d017e85377a06221b4b64369"
+    ],
+    "AGENTS.md": [
+      "f9ee8f0b470155f7681394da8b12e26bbb326921178a56dab99102cb9525ec80",
+      "66bd91263a2cce7ae948b4312779831b350993b6405fdcb83c15d31b3b908f09",
+      "da2d95685bb9aa5c608fd6ba3b15f35233b6c4e5aa006d460d4fd484ca30a6b5",
+      "bce973eecd0f5ac0b9dff0d073381d53a254f153f0759dde2ed1e0ae554fb50e"
+    ],
+    "Assets/WorkFlowTH.Lint.dll": [
+      "85b4216cfdbf2a9420c02a5c273c7a683dee2ce37777cb4cd0fdf4226543bb93",
+      "257d2bb9cdcb593867b7fe1e37ccc9d60a1bc623d490c5b90fe18ee98d9d8bed",
+      "39d94f6138f33736cbfce68c8a4d9683dab2cdafd1cb245c4d2bd26390e5879f"
+    ],
+    "WorkFlowTH/Design/ComponentsAndUI.md": [
+      "95095a4d042b5f90c6c679dd090c4082960cea57d261146e205b1aebd84ca07d"
+    ],
+    "WorkFlowTH/Design/DataAndState.md": [
+      "f2f98d4acb3444fa7754cde2bf7553fd22c277969f1d66cbec94f0612ec283d1"
+    ],
+    "WorkFlowTH/Design/FrameUpdates.md": [
+      "07e94005edfa782c8dc427813b4a49340360ceeeea39770653ca8d70bc129f21"
+    ],
+    "WorkFlowTH/Design/Input.md": [
+      "38c857a8c89b07c35076ba2306a2d4d32986b9c24767a4fb6a34cf5598aa9195",
+      "ea323ab3b02e56c4152640876a4afddb858cf80e3d2e7c12acf31001755732fa"
+    ],
+    "WorkFlowTH/Design/Map.md": [
+      "ceb6b74ee74af400066b70a5cb28dba439e9fd1841a72c6b9a30bdb9516175b7"
+    ],
+    "WorkFlowTH/Design/ProjectStructure.md": [
+      "8dee5dd1f87d1802ddb8b35b5cf62c4603c549021585d3a19fb02ba7570a58a3"
+    ],
+    "WorkFlowTH/Hooks/.gitattributes": [
+      "dd55f4a9fcec7a76c8c1f2f7350472a84d51968a8d26d1f267d034e83b911707"
+    ],
+    "WorkFlowTH/Hooks/CheckInput.dll": [
+      "28bfad710a454692875b57e9cdad1c3c0a465e3d64605c3d356522856fe6109b"
+    ],
+    "WorkFlowTH/Hooks/check-input": [
+      "3732b8b247b4b2fe33e528df0d56d6635a549d7f8ed932a270d09bb61d220cde"
+    ],
+    "WorkFlowTH/Lint/Map.md": [
+      "b39c02b852d68e40a73cafc756634388024bbb3d97da211b09b5bb73fce2684c",
+      "0e85ca0db633a3989a39e01609b1bca64101729bc48e391b9bd16744483c70af",
+      "3771f94d1390b6f4a7b06eed6082efd139f2fb61e46e3ad5413c4d07d3e1fc8c"
+    ],
+    "WorkFlowTH/Map.md": [
+      "39e3cb00f20fee718af2a5ce4629e8990dcb22e280767d97b686e14704e97efb",
+      "f473cfa8406b0a7eee71444a584bdaf049ca2f1591ec7a6c0fa033c7c2f3172e"
+    ]
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "^(apply_patch|Bash)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "powershell.exe -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -Command \"while (!(Test-Path -LiteralPath .codex/ProtectEnv.ps1 -PathType Leaf)) { if ((Test-Path -LiteralPath .git) -or !(Split-Path -Parent (Get-Location).Path)) { [Console]::Error.WriteLine('WorkFlowTH env hook missing'); exit 2 }; Set-Location .. }; & ./.codex/ProtectEnv.ps1\""
+          }
+        ]
+      }
+    ]
+  }
+}
