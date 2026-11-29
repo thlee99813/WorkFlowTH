@@ -94,7 +94,13 @@ try {
         $target = Join-Path $root $relative
         Assert-SafeTarget $root $target
         if ([IO.File]::Exists($target)) {
-            if ((Read-ComparableText $file.FullName) -cne (Read-ComparableText $target)) {
+            if ($file.Extension -eq '.dll') {
+                $matchesSource = [Collections.StructuralComparisons]::StructuralEqualityComparer.Equals(
+                    [IO.File]::ReadAllBytes($file.FullName), [IO.File]::ReadAllBytes($target))
+            } else {
+                $matchesSource = (Read-ComparableText $file.FullName) -ceq (Read-ComparableText $target)
+            }
+            if (-not $matchesSource) {
                 $conflicts += $relative
             }
         } elseif ([IO.Directory]::Exists($target)) {
