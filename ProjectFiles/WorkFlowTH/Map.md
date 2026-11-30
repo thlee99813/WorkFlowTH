@@ -2,6 +2,8 @@
 
 | 하려는 일 | 열 위치 |
 | --- | --- |
+| 게임의 핵심 동작과 첫 플레이 범위를 정한다 | [기획 색인](Planning/Map.md) |
+| 캐릭터·UI 이미지를 생성하거나 기존 시안을 수정한다 | [아트 색인](Art/Map.md) |
 | Unity 기능의 구조를 설계하거나 검토한다 | [설계 문서 색인](Design/Map.md) |
 | 게임 시스템의 동작을 구현하거나 변경한다 | [게임별 시스템 Spec 색인](Specs/Map.md) · [Spec 작성 기준](Design/SystemSpec.md) |
 | 특정 씬이나 프리팹에 기능을 구현하고 연결한다 | [씬 기능 구현](../.agents/skills/unity-scene-feature/SKILL.md) |

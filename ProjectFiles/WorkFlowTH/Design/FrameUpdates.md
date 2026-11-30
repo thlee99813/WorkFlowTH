@@ -7,3 +7,7 @@
 ## 일시정지가 겹칠 때
 
 메뉴와 히트스톱처럼 여러 기능이 동시에 게임 시간을 멈출 수 있으면 한 곳에서 활성 상태인 정지 사유를 관리한다. 각 기능은 자신이 건 정지만 해제한다. 마지막 사유가 해제되면 정지 직전의 기본 배속으로 돌아간다. 같은 사유를 여러 주체가 사용할 수 있으면 요청별로 해제를 구분한다. 정지 중에도 움직여야 하는 메뉴 연출은 비배율 시간을 쓴다.
+
+## 코루틴을 실행하는 대상의 수명
+
+코루틴을 시작한 GameObject에 `SetActive(false)`를 호출하면 실행 중인 코루틴이 중지된다. 다시 켜면 필요한 작업을 새로 시작한다. MonoBehaviour의 `enabled`만 끄면 코루틴은 계속 실행된다. 예를 들어 대화창을 닫을 때 타이핑도 끝나야 한다면 그 화면이 시작한 코루틴 핸들을 보관했다가 닫는 시점에 중지한다. 창을 다시 열어 글자가 한 번만 출력되는지 확인한다. [Unity 코루틴 수명 예제](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/a2b23cd633/skills/unity/unity-csharp-scripting/references/lifecycle-and-coroutines.md)
