@@ -4,12 +4,14 @@ Windows Unity 게임잼용 Codex 작업 지침이다. 게임 저장소에 설치
 
 ## 설치와 업데이트
 
+설치한 게임 프로젝트에서 Codex는 구현 요청을 받으면 파일을 직접 수정한다. 변경안을 먼저 보려면 “수정안만 보여줘”라고 요청한다.
+
 1. Git for Windows를 설치하고 게임 저장소 밖에 WorkFlowTH를 복제한다.
 2. Git 작업 트리에 있는 Unity 프로젝트 폴더를 `Setup.bat` 위로 끌어 놓는다. 각 팀원은 자기 복제본에서 한 번 실행한다.
 3. 팀원 한 명이 설치된 `AGENTS.md`, `.agents/`, `.codex/`, `WorkFlowTH/`의 공유 파일과 린터 DLL·메타 파일을 게임 저장소에 커밋한다. 개인 지침은 Git에서 제외된 `WorkFlowTH/Local/LocalAgent.md`에 둔다.
 4. Codex에서 Unity 프로젝트를 열고 프로젝트를 신뢰한다. CLI의 `/hooks` 또는 데스크톱의 설정 → Hooks에서 새 Hook을 검토하고 신뢰한다.
 
-업데이트는 배포 저장소에서 `git pull --ff-only` 후 Setup을 다시 실행한다. 이전 배포본과 일치하는 공유 파일만 교체·정리한다. 팀이 수정한 파일과 충돌하면 설치 전에 경로를 표시한다. 기존 `.codex/hooks.json`에는 환경 파일 보호 Hook을 한 번만 추가한다. 게임별 Spec 색인과 개인 파일은 보존한다.
+업데이트는 배포 저장소에서 `git pull --ff-only` 후 Setup을 다시 실행한다. 최초 배포본(`1a74ce3`)부터 main에 배포한 원본 파일을 업데이트 대상으로 지원한다. 팀이 수정한 파일과 충돌하면 교체 전에 멈추고 경로를 표시한다. 기존 `.codex/hooks.json`에는 환경 파일 보호 Hook을 한 번만 추가한다. 게임별 Spec 색인과 개인 파일은 보존한다.
 
 ## 작업 흐름
 
