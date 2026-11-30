@@ -8,7 +8,7 @@ Unity 컴파일 중 구 입력 API를 사용하면 `WTH003` 경고를 표시한�
 
 ## 키 재지정
 
-기존 Input Action에서 바꿀 장치와 바인딩을 찾는다. 변경 중 취소하거나 같은 액션 맵에서 이미 쓰는 키를 선택했을 때의 동작을 정한다. 완료와 취소 양쪽에서 입력을 이전 활성 상태로 복구한다. 설정을 저장하는 게임은 바인딩 오버라이드를 불러온 뒤 변경한 키로 실제 조작해 본다. [Unity 키 재지정 원문](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/c6ca6c41c839b68319ffc08430b99ab768debc32/skills/unity/unity-input-system/references/rebinding.md)
+기존 Input Action에서 바꿀 장치와 바인딩을 찾는다. 변경 중 취소하거나 같은 액션 맵에서 이미 쓰는 키를 선택했을 때의 동작을 정한다. 완료하거나 취소하면 재지정 작업이 건 입력 차단만 해제한다. 어느 액션 맵을 활성화할지는 현재 열린 화면을 기준으로 정한다. 설정을 저장하는 게임은 바인딩 오버라이드를 불러온 뒤 변경한 키로 실제 조작해 본다. [Unity 키 재지정 원문](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/c6ca6c41c839b68319ffc08430b99ab768debc32/skills/unity/unity-input-system/references/rebinding.md)
 
 ## Rigidbody에 입력을 적용할 때
 
