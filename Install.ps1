@@ -133,6 +133,8 @@ try {
 
     $source = Join-Path $PSScriptRoot 'ProjectFiles'
     if (-not [IO.File]::Exists((Join-Path $source 'AGENTS.md'))) { throw '배포 폴더에서 ProjectFiles/AGENTS.md를 찾을 수 없어.' }
+    # 게임 저장소에서 관리하는 문서는 처음 설치할 때만 만든다.
+    $projectFiles = @('WorkFlowTH/Specs/Map.md', 'WorkFlowTH/Project/ProjectAgent.md')
     $pending = @()
     $obsolete = @()
     $conflicts = @()
@@ -143,7 +145,7 @@ try {
         $previous = ''
         $merged = $null
         if ([IO.File]::Exists($target)) {
-            if ($relative.Replace('\', '/') -ceq 'WorkFlowTH/Specs/Map.md') { continue }
+            if ($relative.Replace('\', '/') -cin $projectFiles) { continue }
             if ($file.Extension -eq '.dll') {
                 $matchesSource = [Collections.StructuralComparisons]::StructuralEqualityComparer.Equals(
                     [IO.File]::ReadAllBytes($file.FullName), [IO.File]::ReadAllBytes($target))
@@ -164,6 +166,7 @@ try {
         $pending += [pscustomobject]@{ Source = $file.FullName; Target = $target; Name = $relative; Previous = $previous; Merged = $merged }
     }
     foreach ($known in $legacy.files.PSObject.Properties) {
+        if ($known.Name -cin $projectFiles) { continue }
         if (Test-Path -LiteralPath (Join-Path $source $known.Name)) { continue }
         $target = Join-Path $root $known.Name
         Assert-SafeTarget $root $target

@@ -1,6 +1,6 @@
 ﻿$ErrorActionPreference = 'Stop'
 
-function Deny-Edit([string]$Reason = 'WorkFlowTH: .env 파일은 사용자가 직접 수정합니다. 공유 예시는 .env.example에 작성하세요.') {
+function Deny-Edit([string]$Reason = 'WorkFlowTH: .env 내용 조회와 변경은 사용자가 직접 합니다. 공유 예시는 .env.example에 작성하세요.') {
     [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
     [Console]::WriteLine((@{ hookSpecificOutput = @{
         hookEventName = 'PreToolUse'; permissionDecision = 'deny'; permissionDecisionReason = $Reason
@@ -21,11 +21,11 @@ try {
             if ($name -match '^\.env(?:\..*)?$' -and $name -ine '.env.example') { Deny-Edit }
         }
     } elseif ($eventData.tool_name -eq 'Bash') {
-        # Shell 입력은 경로 목록이 아니므로 리터럴 대상과 단순 읽기 명령만 판별한다.
+        # Shell 입력은 경로 목록이 아니므로 리터럴 대상과 존재·속성 확인 명령만 판별한다.
         $envPath = '(?<![\w.-])\.env(?!\.example(?![\w.-]))(?=$|[^\w-])'
         if ($command -match $envPath) {
-            $simpleRead = '^\s*(?:cat|type|Get-Content|Get-Item|Test-Path)\s+(?:-LiteralPath\s+)?(?:[\w./\\:-]+|"[\w ./\\:-]+"|''[\w ./\\:-]+'')\s*$'
-            if ($command -notmatch $simpleRead) { Deny-Edit }
+            $metadataCheck = '^\s*(?:Get-Item|Test-Path)\s+(?:-LiteralPath\s+)?(?:[\w./\\:-]+|"[\w ./\\:-]+"|''[\w ./\\:-]+'')\s*$'
+            if ($command -notmatch $metadataCheck) { Deny-Edit }
         }
     }
 } catch {
