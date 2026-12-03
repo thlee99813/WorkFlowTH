@@ -134,7 +134,7 @@ try {
     $source = Join-Path $PSScriptRoot 'ProjectFiles'
     if (-not [IO.File]::Exists((Join-Path $source 'AGENTS.md'))) { throw '배포 폴더에서 ProjectFiles/AGENTS.md를 찾을 수 없어.' }
     # 게임 저장소에서 관리하는 문서는 처음 설치할 때만 만든다.
-    $projectFiles = @('WorkFlowTH/Specs/Map.md', 'WorkFlowTH/Project/ProjectAgent.md')
+    $projectFiles = @('WorkFlowTH/Specs/Map.md', 'WorkFlowTH/Project/ProjectAgent.md', 'WorkFlowTH/Project/TODO.md')
     $pending = @()
     $obsolete = @()
     $conflicts = @()

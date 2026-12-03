@@ -3,6 +3,7 @@
 | 하려는 일 | 열 위치 |
 | --- | --- |
 | 이 게임에서 합의한 팀 규칙과 설계 예외를 읽거나 기록한다 | [게임별 팀 규칙](Project/ProjectAgent.md) |
+| 게임 설명을 질문으로 구체화하고 담당자를 정하거나 작업을 시작한다 | [팀 TODO 스킬](../.agents/skills/team-todo/SKILL.md) · [팀 TODO](Project/TODO.md) |
 | 게임의 핵심 동작과 첫 플레이 범위를 정한다 | [기획 색인](Planning/Map.md) |
 | 캐릭터·UI 이미지를 생성하거나 기존 시안을 수정한다 | [아트 색인](Art/Map.md) |
 | Unity 기능의 구조를 설계하거나 검토한다 | [설계 문서 색인](Design/Map.md) |

@@ -11,9 +11,15 @@ Windows Unity 게임잼용 Codex 작업 지침이다. 게임 저장소에 설치
 3. 팀원 한 명이 설치된 `AGENTS.md`, `.agents/`, `.codex/`, `WorkFlowTH/`의 공유 파일과 린터 DLL·메타 파일을 게임 저장소에 커밋한다. 개인 지침은 Git에서 제외된 `WorkFlowTH/Local/LocalAgent.md`에 둔다.
 4. Codex에서 Unity 프로젝트를 열고 프로젝트를 신뢰한다. CLI의 `/hooks` 또는 데스크톱의 설정 → Hooks에서 새 Hook을 검토하고 신뢰한다.
 
-업데이트는 배포 저장소에서 `git pull --ff-only` 후 Setup을 다시 실행한다. 최초 배포본(`1a74ce3`)부터 main에 배포한 원본 파일을 업데이트 대상으로 지원한다. 팀이 수정한 파일과 충돌하면 교체 전에 멈추고 경로를 표시한다. 기존 `.codex/hooks.json`에는 환경 파일 보호 Hook을 한 번만 추가한다. 게임별 팀 규칙과 Spec 색인은 처음 설치할 때만 만든다. 기존 개인 파일은 보존한다.
+업데이트는 배포 저장소에서 `git pull --ff-only` 후 Setup을 다시 실행한다. 최초 배포본(`1a74ce3`)부터 main에 배포한 원본 파일을 업데이트 대상으로 지원한다. 팀이 수정한 파일과 충돌하면 교체 전에 멈추고 경로를 표시한다. 기존 `.codex/hooks.json`에는 환경 파일 보호 Hook을 한 번만 추가한다. 게임별 팀 규칙과 팀 TODO, Spec 색인은 처음 설치할 때만 만든다. 기존 개인 파일은 보존한다.
 
 게임별 팀 규칙은 [ProjectAgent.md](ProjectFiles/WorkFlowTH/Project/ProjectAgent.md)에 적고 게임 저장소에 커밋한다. 배포용 `AGENTS.md`를 이미 편집했다면 게임별 규칙을 `WorkFlowTH/Project/ProjectAgent.md`에 옮긴다. 옮긴 내용을 확인하고 `AGENTS.md`를 해당 버전의 원본으로 되돌린 뒤 Setup을 실행한다.
+
+## 게임 설명으로 시작하기
+
+1. 설치한 게임 프로젝트에서 “우리가 만드는 게임은 …”처럼 자유롭게 설명한다. [팀 TODO 스킬](ProjectFiles/.agents/skills/team-todo/SKILL.md)이 한 번에 2~3개씩 핵심 질문을 좁힌다.
+2. 한 판의 범위와 담당자를 정하면 기획 문서와 [팀 TODO](ProjectFiles/WorkFlowTH/Project/TODO.md)에 기능별 세부 작업, 시작 전 질문, 완료 조건을 기록한다. 게임 저장소에 팀과 공유한다.
+3. “○○ 작업 시작하자”라고 하면 남은 세부 질문에 답한 뒤 해당 작업을 구현하고 검증한다. “뭐 남았지?”로 진행 상황을 확인한다.
 
 ## 작업 흐름
 
