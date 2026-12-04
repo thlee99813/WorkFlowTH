@@ -6,4 +6,4 @@
 | 반복 바닥과 벽 타일 | 셀 크기와 연결할 이웃 방향을 정한다. 직선·모서리·끝 타일을 실제 조합으로 붙인다. 아틀라스에서 이웃 색이 새면 패딩과 샘플링 설정을 본다. | 대표 타일을 가로세로 세 장씩 반복하고 게임 카메라 배율에서 이음새를 확인한다. |
 | 여러 겹으로 스크롤하는 배경 | 서로 다른 속도로 움직일 원경·중경·근경을 나눈다. 반복되는 레이어는 양 끝의 형태와 밝기를 맞춘다. | 카메라를 한 주기 이동해 경계가 튀는지, 배경 위에서 캐릭터 윤곽을 알아볼 수 있는지 확인한다. |
 
-최종 이미지가 들어갈 씬의 카메라 배율과 [이미지 임포트 설정](../Design/Presentation.md#이미지-임포트)을 기준으로 내보낸다. [반복 에셋 제작 원문](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/1cd4f96/skills/disciplines/create-game-assets/references/raster-pipeline.md)
+최종 이미지가 들어갈 씬의 카메라 배율과 [이미지 임포트 설정](../Design/Presentation.md#이미지-임포트)을 기준으로 내보낸다.

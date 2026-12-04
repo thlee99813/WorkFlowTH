@@ -24,7 +24,8 @@
       "160178b6435e2bfb40464a25edf6e6e1b66f90adc0ac7a143362e776b39861ea",
       "61ccf60658a9df4b3296ddc09a397b24d2c9173d03fa7a8cc16545c48615c4d1",
       "279f2e0e598878d92b6305982e689a9006f219178584e92132bdd835b8ba8c5d",
-      "512cf62f484db4866180a4777f00840a56d643881da05d1e12f863af2bb17217"
+      "512cf62f484db4866180a4777f00840a56d643881da05d1e12f863af2bb17217",
+      "579be0cbea0955a5ac4872f3cc5ef976db909cc7717f8b79ae80a10ab179b020"
     ],
     "Assets/WorkFlowTH.Lint.dll": [
       "85b4216cfdbf2a9420c02a5c273c7a683dee2ce37777cb4cd0fdf4226543bb93",
@@ -47,7 +48,8 @@
       "b1e751a16c78860c0bf8dc87d4a234cbdc531c003bf50ab8befed77b1f49a3e4",
       "07e94005edfa782c8dc427813b4a49340360ceeeea39770653ca8d70bc129f21",
       "d894512cfd8a108a2d3b6b6ef4206a59d987294407594c20fe9d29f8256fdb33",
-      "08ac2f27a13fec862f93cb4bc692a98b930b5b68e60d1583235c2a8e5494ce2f"
+      "08ac2f27a13fec862f93cb4bc692a98b930b5b68e60d1583235c2a8e5494ce2f",
+      "8f1beb2c34486f11347da3301ce107674804b7318cb10a599f8f9a565cca3fbf"
     ],
     "WorkFlowTH/Design/Input.md": [
       "0ae21439dc10aa41856acb114477caa8192c5b6b12278f0e5bc49f0b2487c9e5",
@@ -167,7 +169,20 @@
       "d3ea9a990b557650f2173d56bb8bd0d861b16371189b89a427d42640c0a0d762"
     ],
     "WorkFlowTH/Planning/GamePlan.md": [
-      "b7f883dc24f6f0f250fb7dd1d34d51bcfe5b8a8f7d494e6581b416be1111032e"
+      "b7f883dc24f6f0f250fb7dd1d34d51bcfe5b8a8f7d494e6581b416be1111032e",
+      "a50fd2f8c8899034779936b1d7e4c2f4a2134702d3fd4390ccbfe6a33c690191"
+    ],
+    "WorkFlowTH/Planning/Prototype.md": [
+      "f9b8cc66869817a4e47b85a2c70a6ba01345a4252afef58167e949b4fa3f15c0"
+    ],
+    "WorkFlowTH/Art/AssetSets.md": [
+      "6dc2549f2a02dc27beb4cf94903582f77b11add4b1d25b1db36cecaaae7ae6f6"
+    ],
+    "WorkFlowTH/Art/Characters.md": [
+      "f67cfd33ef11e49831a52fafea10a7e9e5c4aede2a44149597bcc86f8a1d1c1a"
+    ],
+    "WorkFlowTH/Art/UI.md": [
+      "c60a5e3d4201a05d59c40f7a217ea42441f1f3d985cc1409b48d8de0ae4177e2"
     ]
   }
 }

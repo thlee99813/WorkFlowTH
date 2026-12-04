@@ -11,4 +11,4 @@
 ## 코루틴을 실행하는 대상의 수명
 
 - 컴포넌트의 `enabled`만 꺼도 코루틴은 계속된다. 화면을 닫을 때 끝낼 작업은 직접 중지한다.
-- `SetActive(false)`로 중단된 작업은 다시 열 때 필요한 것만 한 번 시작한다. [코루틴 수명 예제](https://github.com/gamedev-skills/awesome-gamedev-agent-skills/blob/a2b23cd633/skills/unity/unity-csharp-scripting/references/lifecycle-and-coroutines.md)
+- `SetActive(false)`로 중단된 작업은 다시 열 때 필요한 것만 한 번 시작한다.
