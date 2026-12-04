@@ -175,7 +175,11 @@
       "5229389f3f0d680c3ed05301b35fd256eba5627979bf6118de211d391999e015"
     ],
     ".agents/skills/team-commit/SKILL.md": [
-      "d3ea9a990b557650f2173d56bb8bd0d861b16371189b89a427d42640c0a0d762"
+      "d3ea9a990b557650f2173d56bb8bd0d861b16371189b89a427d42640c0a0d762",
+      "dcf84b992f03d65e6228209dd35cf140d54417e648063eb833ee62bfe4e53a2b"
+    ],
+    ".agents/skills/team-todo/SKILL.md": [
+      "5f7ba78a768ae548755d91afbed36e8d8f3fc54a25122f3e532b5dfd8be6d8a1"
     ],
     "WorkFlowTH/Planning/GamePlan.md": [
       "b7f883dc24f6f0f250fb7dd1d34d51bcfe5b8a8f7d494e6581b416be1111032e",

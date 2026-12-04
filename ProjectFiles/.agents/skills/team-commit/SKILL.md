@@ -20,18 +20,19 @@ description: Unity 게임잼에서 작업 브랜치를 선택하거나 커밋 �
 
 1. `git fetch origin` 후 현재 브랜치, `main`, `origin/main`의 차이를 확인한다. `git status --short --branch`, `git diff`, `git diff --cached`로 기존 작업과 요청 범위를 구분한다. 원격에 함께 올라갈 기존 로컬 커밋도 확인한다.
 2. 요청한 변경만 기능 단위로 스테이징한다. Unity 에셋이나 폴더를 생성·이동·삭제하면 `.meta` 쌍과 GUID를 확인한다. 기존 스테이징을 보존하고 범위 밖 변경이 섞이면 분리한 뒤 아래 양식으로 커밋한다. 이미 커밋된 변경만 올릴 때는 이 단계를 생략한다.
-3. 작업 브랜치에서 커밋했다면 이름과 커밋 해시를 기록하고 `git switch main`으로 이동한다. 미완성 변경 때문에 전환이나 병합이 막히면 해당 경로를 알리고 사용자 결정을 기다린다.
-4. `main`에서 `git pull --no-rebase origin main`을 실행한다. 작업 브랜치가 있으면 이어서 `git merge --no-edit <작업-브랜치>`로 통합한다. 충돌이 생기면 아래 절차에서 멈춘다.
-5. `git diff --name-only --diff-filter=U`가 비었는지 확인한다. `git log --oneline origin/main..main`과 `git diff --stat origin/main..main`으로 전송 범위를 확인한다. 관련 없는 커밋은 동의 없이 올리지 않는다. [완료 기준](../../../AGENTS.md#완료-확인)에 따라 병합 결과를 검증하고 실패하면 Push를 보류한다.
-6. `git push origin main` 후 `git fetch origin`과 `git merge-base --is-ancestor <전송한-main-해시> origin/main`으로 반영을 확인한다. 원격이 앞서서 거절되면 다시 Fetch하고 4단계부터 반복한다. 권한·브랜치 보호 등 다른 거절은 원인을 보고한다.
-7. 이번에 만든 임시 브랜치는 반영 확인 후 `git branch -d <작업-브랜치>`로 정리한다. 커밋 해시·제목, 검증 결과와 원격 반영 여부를 보고한다.
+3. 반영할 작업 커밋 해시를 기록한다. 작업 브랜치가 있으면 이름을 기록하고 `git switch main`으로 이동한다. 미완성 변경이 전환이나 병합을 막으면 해당 경로를 알리고 사용자 결정을 기다린다.
+4. `main`에서 `git pull --no-rebase origin main`을 실행한다.
+5. 작업 브랜치가 있으면 `git merge --no-edit <작업-브랜치>`로 통합한다. 4·5단계에서 충돌이 발생하면 아래 충돌 절차를 따른다.
+6. `git diff --name-only --diff-filter=U`가 비었고 `git merge-base --is-ancestor <작업-커밋> main`이 성공해야 한다. 하나라도 실패하면 Push를 중단한다. `git log --oneline origin/main..main`과 `git diff --stat origin/main..main`으로 전송 범위를 확인한다. 관련 없는 커밋은 동의 없이 올리지 않는다. [완료 기준](../../../AGENTS.md#완료-확인)에 따라 병합 결과를 검증하고 실패하면 Push를 보류한다.
+7. `git push origin main` 후 `git fetch origin`과 `git merge-base --is-ancestor <전송한-main-해시> origin/main`으로 반영을 확인한다. 원격이 앞서서 거절되면 다시 Fetch하고 4단계부터 반복한다. 권한·브랜치 보호 등 다른 거절은 원인을 보고한다.
+8. 이번에 만든 임시 브랜치는 반영 확인 후 `git branch -d <작업-브랜치>`로 정리한다. 커밋 해시·제목, 검증 결과와 원격 반영 여부를 보고한다.
 
 ## 충돌이 발생하면
 
 1. 충돌한 파일과 구간별로 공통 기반과 양쪽 변경을 읽는다. 원격 통합 중에는 로컬 `main`과 `origin/main`, 작업 브랜치 통합 중에는 동기화한 `main`과 작업 브랜치 이름을 표시한다. 각 변경의 출처를 확인한다.
 2. 양쪽을 각각 채택하면 어떤 입력·조건에서 어떤 동작이 달라지고 무엇을 잃는지 설명한다. 씬·프리팹은 오브젝트, 필드, 참조와 GUID에 미치는 영향도 짚는다. 확인할 수 없는 결과는 미검증으로 표시한다.
 3. 충돌별로 저장소 쪽 유지, 내 작업 유지, 양쪽 조합 중 어느 결과를 적용할지 묻는다. 조합할 수 있으면 구체적인 결과를 제시한다. 답을 받기 전에는 충돌 해결·병합 완료·Push를 진행하지 않는다.
-4. 선택한 부분만 반영하고 자동 병합된 다른 변경을 보존한다. 해결한 경로를 스테이징하고 미해결 목록과 `git diff --cached --check`를 확인한다. `git merge --continue`로 완료한 뒤 중단한 단계의 다음 작업부터 진행한다.
+4. 선택한 부분만 반영하고 자동 병합된 다른 변경을 보존한다. 해결한 경로를 스테이징하고 미해결 목록과 `git diff --cached --check`를 확인한다. `git merge --continue`가 성공하면 Pull 충돌은 5단계(작업 브랜치 병합), 작업 브랜치 충돌은 6단계(전송 전 확인)부터 재개한다.
 
 ## 커밋 메시지
 
