@@ -1,8 +1,8 @@
 # 기획 색인
 
-| 하려는 일 | 열 문서 |
+| 작업 | 열 문서 |
 | --- | --- |
-| 팀이 만들 게임을 소개하거나 작업을 나누고 시작한다 | [팀 TODO 스킬](../../.agents/skills/team-todo/SKILL.md) · [담당자와 작업](../Project/TODO.md) |
-| 조작 방식을 비교하거나 실제 플레이어로 레벨 초안을 만든다 | [조작 비교와 레벨 초안](Prototype.md) |
-| 게임 아이디어를 한 판의 동작과 첫 플레이 범위로 정리한다 | [게임잼 기획](GamePlan.md) |
-| 확정된 시스템의 조건과 예외를 기록한다 | [시스템 Spec 작성 기준](../Design/SystemSpec.md) |
+| 게임 소개·담당자 배정·작업 선택·진행 확인·재개 | [팀 TODO 스킬](../../.agents/skills/team-todo/SKILL.md) · [팀 TODO](../Project/TODO.md) |
+| 아이디어 비교·한 판의 흐름·첫 플레이 범위 | [게임잼 기획](GamePlan.md) |
+| 조작 비교·레벨 초안 | [프로토타입](Prototype.md) |
+| 확정한 시스템 동작 | [Spec 목록](../Specs/Map.md) · [작성 기준](../Design/SystemSpec.md) |

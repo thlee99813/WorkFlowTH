@@ -25,9 +25,9 @@ Windows에서 Unity 6000.3.23f1을 기준으로 사용하는 게임잼용 Codex 
 
 ## 작업 흐름
 
-- [문서 색인](ProjectFiles/WorkFlowTH/Map.md)에서 필요한 Unity 지침만 연다. 씬·프리팹 작업에는 [Unity Skill](ProjectFiles/.agents/skills/unity-scene-feature/SKILL.md), 브랜치 선택과 커밋·병합에는 [팀 Git 스킬](ProjectFiles/.agents/skills/team-commit/SKILL.md)을 사용한다.
+- [작업별 바로가기](ProjectFiles/AGENTS.md#작업-전)에서 해당 폴더의 색인을 연다. 작업 분류가 어려우면 [전체 색인](ProjectFiles/WorkFlowTH/Map.md)을 본다.
 - 시스템 동작이 바뀌면 게임의 Spec을 갱신한다. 시안은 `WorkFlowTH/Temp/`, 개인 작업물은 `WorkFlowTH/Local/Temp/`에 둔다.
-- Unity가 컴파일할 때 [린터 규칙](ProjectFiles/WorkFlowTH/Lint/Map.md)에 따라 경고를 표시한다. Git 훅은 Unity를 실행하지 않는다.
+- Unity가 컴파일할 때 [린터 규칙](ProjectFiles/WorkFlowTH/Lint/Rules.md)에 따라 경고를 표시한다. Git 훅은 Unity를 실행하지 않는다.
 
 ## 팀 Git 작업
 

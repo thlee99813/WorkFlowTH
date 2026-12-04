@@ -1,6 +1,6 @@
 # 시스템 Spec 색인
 
-이 게임에서 작성한 시스템 Spec을 아래 표에 연결한다.
+[Spec 작성·갱신 기준](../Design/SystemSpec.md)
 
 | 시스템 | Spec |
 | --- | --- |
