@@ -13,7 +13,7 @@ function Read-ComparableText([string]$Path) {
 function Get-ReleaseHash([string]$Path) {
     $sha = [Security.Cryptography.SHA256]::Create()
     try {
-        if ([IO.Path]::GetExtension($Path) -eq '.dll') {
+        if ([IO.Path]::GetExtension($Path) -in '.dll', '.exe', '.png') {
             $bytes = [IO.File]::ReadAllBytes($Path)
         } else {
             $bytes = $utf8.GetBytes((Read-ComparableText $Path))
@@ -38,6 +38,22 @@ function Assert-SafeTarget([string]$Root, [string]$Path) {
         $itemPath = [IO.Path]::GetDirectoryName($itemPath)
         if (-not $itemPath) { throw "설치 경로가 프로젝트 밖에 있어. 경로: $Path" }
     }
+}
+
+function Install-PixelSnapper([string]$Root) {
+    $sourceDir = Join-Path $PSScriptRoot 'Tools/PixelSnapper'
+    $destination = Join-Path $Root 'WorkFlowTH/Local/Tools/PixelSnapper/1.0.0'
+    foreach ($name in 'LICENSE', 'THIRD-PARTY.txt', 'spritefusion-pixel-snapper.exe') {
+        $sourcePath = Join-Path $sourceDir $name
+        $target = Join-Path $destination $name
+        Assert-SafeTarget $Root $target
+        if ([IO.File]::Exists($target)) {
+            if ((Get-ReleaseHash $target) -eq (Get-ReleaseHash $sourcePath)) { continue }
+            throw "기존 파일이 달라서 보존했어. 경로: $target"
+        }
+        Publish-File $target ([IO.File]::ReadAllBytes($sourcePath)) ''
+    }
+    Write-Host 'Pixel Snapper 1.0.0 준비 완료 (Windows x64).'
 }
 
 function Merge-ProjectHooks([string]$Existing, [string]$Incoming) {
@@ -146,7 +162,7 @@ try {
         $merged = $null
         if ([IO.File]::Exists($target)) {
             if ($relative.Replace('\', '/') -cin $projectFiles) { continue }
-            if ($file.Extension -eq '.dll') {
+            if ($file.Extension -in '.dll', '.exe', '.png') {
                 $matchesSource = [Collections.StructuralComparisons]::StructuralEqualityComparer.Equals(
                     [IO.File]::ReadAllBytes($file.FullName), [IO.File]::ReadAllBytes($target))
             } else {
@@ -181,11 +197,14 @@ try {
     }
 
     $localAgent = Join-Path $root 'WorkFlowTH/Local/LocalAgent.md'
-    $localTemp = Join-Path $root 'WorkFlowTH/Local/Temp'
+    $localFolders = @('Temp', 'References/Style', 'References/Characters') | ForEach-Object {
+        Join-Path $root "WorkFlowTH/Local/$_"
+    }
     Assert-SafeTarget $root $localAgent
-    Assert-SafeTarget $root $localTemp
-    if ([IO.Directory]::Exists($localAgent) -or [IO.File]::Exists($localTemp)) {
-        throw 'LocalAgent.md는 파일이어야 하고 Local/Temp는 폴더여야 해.'
+    if ([IO.Directory]::Exists($localAgent)) { throw 'LocalAgent.md는 파일이어야 해.' }
+    foreach ($folder in $localFolders) {
+        Assert-SafeTarget $root $folder
+        if ([IO.File]::Exists($folder)) { throw "이 위치에 폴더가 필요해: $folder" }
     }
 
     # 프로젝트가 하위 폴더에 있어도 info/exclude 규칙은 Git 저장소 루트를 기준으로 작성한다.
@@ -214,10 +233,16 @@ try {
         if ((Get-ReleaseHash $entry.Path) -ne $entry.Hash) { throw "설치 중 파일이 변경됐어: $($entry.Path)" }
         [IO.File]::Delete($entry.Path)
     }
-    [void][IO.Directory]::CreateDirectory($localTemp)
+    foreach ($folder in $localFolders) { [void][IO.Directory]::CreateDirectory($folder) }
     if (-not [IO.File]::Exists($localAgent)) {
         Publish-File $localAgent ($utf8.GetBytes("# 개인 지침`n`n이 게임 프로젝트에서 계속 적용할 개인 지침을 기록한다.`n"))
         Write-Host '개인 지침 파일을 만들었어. 경로: WorkFlowTH/Local/LocalAgent.md'
+    }
+    try { Install-PixelSnapper $root }
+    catch { Write-Warning "Pixel Snapper 설치 건너뜀. $($_.Exception.Message)" }
+    if ($env:WORKFLOWTH_SKIP_MCP -ne '1') {
+        try { & (Join-Path $PSScriptRoot 'Tools/Aseprite/Register.ps1') }
+        catch { Write-Warning "Aseprite MCP 건너뜀. $($_.Exception.Message)" }
     }
     Write-Host "설치 완료. 공유 파일 $($pending.Count)개를 반영했어. Codex의 /hooks 또는 설정 > Hooks에서 .env 보호 Hook을 검토하고 신뢰해 줘."
     exit 0
