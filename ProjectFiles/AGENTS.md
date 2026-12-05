@@ -9,7 +9,7 @@ Unity 6000.3.23f1 기준. 기존 게임은 `ProjectSettings/ProjectVersion.txt`�
 해당 색인에서 필요한 항목만 연다. 위치를 알면 바로 열고, 분류가 어려울 때만 [전체 색인](WorkFlowTH/Map.md)을 본다. 같은 작업에서 읽은 문서는 변경 시에만 다시 연다.
 
 - 게임 소개·기획·TODO → [기획](WorkFlowTH/Planning/Map.md)
-- 캐릭터·UI 이미지 → [아트](WorkFlowTH/Art/Map.md)
+- 캐릭터·UI·픽셀 아트·도트화 → [아트](WorkFlowTH/Art/Map.md)
 - Unity 구현·입력·씬·프리팹 → [설계](WorkFlowTH/Design/Map.md)
 - C# 변경 → [설계](WorkFlowTH/Design/Map.md) · [수정 전후 진단](WorkFlowTH/Lint/Map.md)
 - 시스템 변경 → [Spec 목록](WorkFlowTH/Specs/Map.md) · [작성·갱신](WorkFlowTH/Design/SystemSpec.md)

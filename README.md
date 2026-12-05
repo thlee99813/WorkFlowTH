@@ -29,6 +29,21 @@ Windows에서 Unity 6000.3.23f1을 기준으로 사용하는 게임잼용 Codex 
 - 시스템 동작이 바뀌면 게임의 Spec을 갱신한다. 시안은 `WorkFlowTH/Temp/`, 개인 작업물은 `WorkFlowTH/Local/Temp/`에 둔다.
 - Unity가 컴파일할 때 [린터 규칙](ProjectFiles/WorkFlowTH/Lint/Rules.md)에 따라 경고를 표시한다. Git 훅은 Unity를 실행하지 않는다.
 
+## 캐릭터 일러스트와 도트화
+
+- [캐릭터 스킬](ProjectFiles/.agents/skills/character-illustration/SKILL.md)은 화풍과 개별 디자인을 구분한다. 개인 레퍼런스는 게임의 `WorkFlowTH/Local/References/Style/`과 `Characters/`에 둔다. Setup은 이 두 폴더를 만들고 기존 이미지를 보존한다.
+- 상반신 일러스트 한 장에 “이 캐릭터를 도트화해 줘”라고 요청하면 [픽셀 아트 스킬](ProjectFiles/.agents/skills/pixel-art/SKILL.md)이 [전신 원화 준비부터 게임용 도트 완성까지](ProjectFiles/WorkFlowTH/Art/CharacterSprite.md) 이어서 진행한다. 불규칙한 격자만 Pixel Snapper로 교정한다. Aseprite에서 마무리해 투명 PNG 한 장과 편집 파일을 만든다.
+- `Setup.bat`은 Windows x64용 [Pixel Snapper 1.0.0](https://github.com/Hugo-Dz/spritefusion-pixel-snapper/tree/eae587e790dd958d1a8ff35a4ea4a7641d74fcfc)을 게임의 `WorkFlowTH/Local/Tools/PixelSnapper/1.0.0/`에 설치한다. Rust 설치나 수동 실행은 필요 없다. 실행 파일과 중간 PNG는 게임 Git에서 제외된다. [MIT 고지](Tools/PixelSnapper/LICENSE)와 [의존성 고지](Tools/PixelSnapper/THIRD-PARTY.txt)를 함께 배포한다.
+- 이 저장소의 `Tools/Aseprite/`에는 Aseprite 배치 모드를 호출하는 로컬 MCP 서버가 있다. `inspect_sprite`와 `pixelize`만 제공한다. 실행 중인 에디터의 미저장 내용은 사용하지 않는다.
+
+### Aseprite MCP 자동 등록
+
+1. `Setup.bat`은 게임 설치 후 일반 설치판과 Steam 라이브러리에서 Aseprite를 찾는다. 설치 경로가 다르면 `ASEPRITE_PATH`에 실행 파일의 전체 경로를 지정한다.
+2. Aseprite 1.3과 Node.js 22 이상을 준비한다. Codex에 포함된 Node.js도 사용할 수 있다. Setup은 설치된 Codex CLI와 Claude Code CLI 각각의 사용자 설정에 `aseprite`를 등록한다. 이 설정은 해당 PC의 다른 프로젝트에서도 사용한다. 경로는 게임 저장소에 기록하지 않는다.
+3. 새로 등록한 앱을 다시 연다. `codex mcp get aseprite` 또는 `claude mcp get aseprite`로 확인한다. 서버는 이 WorkFlowTH 복제본의 파일을 사용하므로 폴더를 유지한다.
+
+기존에 같은 이름의 서버가 있으면 설정과 활성 상태를 유지한다. 복제본을 이동했다면 기존 등록 경로를 확인하고 해당 도구에서 갱신한다. 필요한 프로그램이 없거나 등록에 실패해도 기본 설치는 끝난다. 필요한 도구를 준비한 후 Setup을 다시 실행한다. 자동 등록을 생략하려면 실행 전에 환경 변수 `WORKFLOWTH_SKIP_MCP`를 `1`로 지정한다.
+
 ## 팀 Git 작업
 
 - 일반 작업은 `main`에서 진행한다. 실험이나 여러 기능에 영향을 주는 구조 변경은 짧게 쓸 작업 브랜치로 분리한다.
