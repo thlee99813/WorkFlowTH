@@ -1,14 +1,20 @@
 # WorkFlowTH
 
-Windows에서 Unity 게임잼을 준비하는 팀을 위한 작업 지침과 도구 모음이다. 기획과 아트는 빈 폴더에서 시작하고, Unity 프로젝트를 만들면 같은 폴더에서 구현을 이어 간다. 기존 게임에도 설치할 수 있다.
+Windows에서 사용 가능한 Unity 게임잼용 작업 지침과 도구 모음이다. 
 
-**[⬇ Setup_WFTH.bat 다운로드](https://github.com/thlee99813/WorkFlowTH/releases/latest/download/Setup_WFTH.bat)** · [릴리스 노트](https://github.com/thlee99813/WorkFlowTH/releases/latest) · [팀 작업 지침](ProjectFiles/AGENTS.md) · [전체 색인](ProjectFiles/WorkFlowTH/Map.md)
+Unity 프로젝트를 만들면 같은 폴더에서 구현을 이어 간다.
+
+**[⬇ Setup_WFTH.bat 다운로드](https://github.com/thlee99813/WorkFlowTH/releases/latest/download/Setup_WFTH.bat)**
+
+[릴리스 노트](https://github.com/thlee99813/WorkFlowTH/releases/latest)
+[팀 작업 지침](ProjectFiles/AGENTS.md)
+[전체 색인](ProjectFiles/WorkFlowTH/Map.md)
 
 ## 시작하기
 
-1. **Setup_WFTH.bat 다운로드**를 누른다. 저장소 전체를 복제할 필요는 없다.
+1. **Setup_WFTH.bat 다운로드**를 누른다.
 2. 아래 표에 맞춰 대상 폴더에 파일을 넣고 더블클릭하거나, 폴더를 `Setup_WFTH.bat` 위로 끌어 놓는다.
-3. **설치 대상**을 확인하고 `Y`를 입력한 뒤 Enter를 누른다. 경로를 바꾸려면 `C`를 선택한다. `N` 또는 빈 입력은 설치를 취소한다.
+3. **설치 경로**를 확인하고 `Y`에 화살표를 두고 `Enter` 를 눌러 설치한다. `N`을 선택할 경우 경로를 지정할 수 있다.
 4. 반영 완료 후 에이전트에서 **작업 폴더**(`AGENTS.md`가 있는 위치)를 열고 새 대화를 시작한다.
 
 | 현재 상태 | 설치할 폴더 | 설치 결과 |
@@ -22,14 +28,15 @@ Windows에서 Unity 게임잼을 준비하는 팀을 위한 작업 지침과 도
 ### 최초 실행 시 확인 사항
 
 - **Windows 보안 경고**는 인터넷에서 받은 배치 파일을 실행하기 전에 표시될 수 있다. 다운로드 출처와 파일명을 확인한 뒤 실행한다. 설치 프로그램은 Windows 보안 설정을 변경하지 않는다.
-- **Codex 환경 파일 보호**는 설치기가 `.codex/hooks.json`에 등록한다. 프로젝트를 신뢰한 후 데스크톱의 **설정 → Hooks** 또는 CLI의 `/hooks`에서 새 Hook을 검토하고 신뢰한다. Hook 정의가 바뀌면 다시 검토해야 한다. 승인 전에는 해당 Hook이 실행되지 않는다.
+- **환경 파일 보호**는 설치기가 `.codex/hooks.json`에 등록한다. 프로젝트를 신뢰한 후 데스크톱의 **설정 → Hooks** 또는 CLI의 `/hooks`에서 새 Hook을 검토하고 신뢰한다. Hook 정의가 바뀌면 다시 검토해야 한다. 승인 전에는 해당 Hook이 실행되지 않는다.
 
 ## 나중에 Unity를 만들 때
 
-예를 들어 `Strategy_jam_00`에 먼저 설치하고 Unity Hub에서 그 아래에 `Game` 프로젝트를 만든다. 에이전트에서는 계속 `Strategy_jam_00`을 연다.
+`TestProject`에 먼저 설치하고 Unity Hub에서 그 아래에 `Game` 프로젝트를 만든다. 
+에이전트에서는 계속 `TestProject`를 연다.
 
 ```text
-Strategy_jam_00/
+TestProject/
 ├── AGENTS.md
 ├── CLAUDE.md
 ├── .agents/
@@ -41,8 +48,6 @@ Strategy_jam_00/
     └── ProjectSettings/
         └── ProjectVersion.txt
 ```
-
-`Strategy_jam_00` 자체가 Unity 프로젝트가 되어도 된다. 기본 기준은 Unity 6000.3.23f1이며 기존 게임의 버전은 변경하지 않는다.
 
 - 첫 Unity 작업을 요청하면 에이전트가 [연결 스크립트](ProjectFiles/WorkFlowTH/ConnectUnity.ps1)로 미리 받아 둔 린터를 설치한다. 폴더를 열기만 해서는 실행되지 않는다.
 - 하위 프로젝트가 여러 개면 작업할 폴더 이름을 알려 준다. 예를 들어 “Game 프로젝트의 시작 씬에 타이틀 UI를 만들어 줘”라고 요청한다.
@@ -68,11 +73,11 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\WorkFlowTH\ConnectUnit
 - 게임별 팀 규칙, TODO, Spec 색인과 개인 파일은 보존한다. 기존 `.codex/hooks.json`에는 환경 파일 보호 Hook을 한 번만 추가한다.
 - 팀 규칙을 `AGENTS.md`에 직접 적었다면 `WorkFlowTH/Project/ProjectAgent.md`로 옮긴다. 내용을 확인한 뒤 `AGENTS.md`를 해당 버전의 배포 원본으로 되돌리고 다시 설치한다.
 
-## 게임 설명으로 시작하기
+## TODO List 제작
 
-1. 작업 폴더에서 “우리가 만드는 게임은 …”처럼 자유롭게 설명한다. [팀 TODO 스킬](ProjectFiles/.agents/skills/team-todo/SKILL.md)이 한 번에 2~3개씩 핵심 질문을 좁힌다.
-2. 한 판의 범위와 담당자를 정하면 기획 문서와 [팀 TODO](ProjectFiles/WorkFlowTH/Project/TODO.md)에 기능별 세부 작업, 시작 전 질문, 완료 조건을 기록한다. 게임 저장소에 팀과 공유한다.
-3. “○○ 작업 시작하자”라고 하면 남은 세부 질문에 답한 뒤 해당 작업을 구현하고 검증한다. “뭐 남았지?”로 진행 상황을 확인한다.
+1. 작업 폴더에서 만드려고 하는 게임에 대해 자유롭게 설명한다. [팀 TODO 스킬](ProjectFiles/.agents/skills/team-todo/SKILL.md)이 한 번에 2~3개씩 핵심 질문을 좁힌다.
+2. 구현범위와 담당자를 정하면 기획 문서와 [팀 TODO](ProjectFiles/WorkFlowTH/Project/TODO.md)에 기능별 세부 작업, 시작 전 질문, 완료 조건을 기록한다. 게임 저장소에 팀과 공유한다.
+3. “○○ 작업 시작하자”라고 하면 그에 맞는 **TODO** 를 불러온다. 남은 세부 질문에 답한 뒤 해당 작업을 구현하고 검증한다. “뭐 남았지?”로 진행 상황을 확인한다.
 
 ## 작업 흐름
 
@@ -99,14 +104,14 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\WorkFlowTH\ConnectUnit
 ## 팀 Git 작업
 
 - 일반 작업은 `main`에서 진행한다. 실험이나 여러 기능에 영향을 주는 구조 변경은 짧게 쓸 작업 브랜치로 분리한다.
-- “커밋해줘”는 Fetch → Commit → Pull(Merge) → 검증 → 원격 `main` Push까지 포함한다. 임시 브랜치는 최신 `main`에 병합한다. Rebase와 강제 Push는 금지한다.
-- 충돌하면 양쪽의 동작과 영향을 설명하고 사용자가 선택한 결과를 반영한다. “메시지만 작성해줘”는 초안만, “로컬 커밋만 해줘”는 로컬 커밋까지 진행한다.
+- Fetch → Commit → Pull(Merge) → 검증 → 원격 `main` Push까지 포함한다. 임시 브랜치는 최신 `main`에 병합한다. Rebase와 강제 Push는 금지한다.
+- 충돌하면 양쪽의 동작과 영향을 설명하고 사용자가 선택한 결과를 반영한다.
 
 ## 환경 파일 보호
 
 Codex가 패치를 적용하기 전에 추가·수정·삭제·이동 경로를 검사한다. `.env`, `.env.local` 등은 차단하고 정확히 `.env.example`인 샘플 파일은 허용한다. 셸 명령에 보호 대상 경로가 직접 나타나면 존재와 속성을 확인하는 단독 `Test-Path`, `Get-Item`만 허용한다. `cat`, `type`, `Get-Content` 등으로 내용을 읽는 요청은 차단한다. Hook 자체는 파일 내용과 명령을 기록하지 않는다.
 
-이 Hook은 신뢰한 프로젝트의 편집·셸 도구에 적용된다. 동적으로 조합한 셸 경로, 별도 프로그램·외부 편집기와 모든 MCP 쓰기까지 통제하려면 운영체제나 샌드박스의 파일 권한을 사용한다. [Codex Hook 동작 범위](https://developers.openai.com/codex/hooks/)
+이 Hook은 신뢰한 프로젝트의 편집·셸 도구에 적용된다. 동적으로 조합한 셸 경로, 별도 프로그램·외부 편집기와 모든 MCP 쓰기까지 통제하려면 운영체제나 샌드박스의 파일 권한을 사용한다.
 
 ## 린터 배포
 
