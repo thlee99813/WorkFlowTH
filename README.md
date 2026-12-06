@@ -1,16 +1,35 @@
-# WorkFlowTH
+<h1 align="center">WorkFlowTH</h1>
 
-Windows에서 사용 가능한 Unity 게임잼용 작업 지침과 도구 모음이다. 
+<p align="center">Unity 게임잼을 위한 AI 에이전트 워크플로우</p>
 
-Unity 프로젝트를 만들면 같은 폴더에서 구현을 이어 간다.
+<p align="center">
+  <img alt="Windows" src="https://img.shields.io/badge/Windows-0078D4?style=flat-square">
+  <img alt="Unity 6000.3.23f1" src="https://img.shields.io/badge/Unity-6000.3.23f1-222222?style=flat-square&amp;logo=unity">
+  <img alt="Codex" src="https://img.shields.io/badge/Codex-000000?style=flat-square">
+  <img alt="Claude Code" src="https://img.shields.io/badge/Claude_Code-D97757?style=flat-square&amp;logo=claude&amp;logoColor=white">
+</p>
 
-**[⬇ Setup_WFTH.bat 다운로드](https://github.com/thlee99813/WorkFlowTH/releases/latest/download/Setup_WFTH.bat)**
+<br>
 
-[릴리스 노트](https://github.com/thlee99813/WorkFlowTH/releases/latest)
+<p align="center">
+  <a href="https://github.com/thlee99813/WorkFlowTH/releases/latest/download/Setup_WFTH.bat">
+    <img src="https://img.shields.io/badge/%E2%AC%87_DOWNLOAD-Setup__WFTH.bat-238636?style=for-the-badge&amp;logo=github&amp;logoColor=white" height="38" alt="Setup_WFTH.bat 다운로드">
+  </a>
+</p>
 
-[팀 작업 지침](ProjectFiles/AGENTS.md)
+<p align="center">
+  <a href="https://github.com/thlee99813/WorkFlowTH/releases/latest">릴리스 노트</a>
+  &nbsp; · &nbsp;
+  <a href="ProjectFiles/AGENTS.md">팀 작업 지침</a>
+  &nbsp; · &nbsp;
+  <a href="ProjectFiles/WorkFlowTH/Map.md">전체 색인</a>
+</p>
 
-[전체 색인](ProjectFiles/WorkFlowTH/Map.md)
+---
+
+Windows에서 사용 가능한 Unity 게임잼용 작업 지침과 도구 모음이다.
+
+Unity 프로젝트 폴더에서 `Setup_WFTH.bat`을 실행하고, 같은 폴더에서 에이전트와 작업을 진행한다.
 
 ## 시작하기
 
