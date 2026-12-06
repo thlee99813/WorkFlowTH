@@ -2,13 +2,14 @@
 
 Windows에서 Unity 게임잼을 준비하는 팀을 위한 작업 지침과 도구 모음이다. 기획과 아트는 빈 폴더에서 시작하고, Unity 프로젝트를 만들면 같은 폴더에서 구현을 이어 간다. 기존 게임에도 설치할 수 있다.
 
-**[⬇ Setup.bat 다운로드](https://github.com/thlee99813/WorkFlowTH/releases/latest/download/Setup.bat)** · [릴리스 노트](https://github.com/thlee99813/WorkFlowTH/releases/latest) · [팀 작업 지침](ProjectFiles/AGENTS.md) · [전체 색인](ProjectFiles/WorkFlowTH/Map.md)
+**[⬇ Setup_WFTH.bat 다운로드](https://github.com/thlee99813/WorkFlowTH/releases/latest/download/Setup_WFTH.bat)** · [릴리스 노트](https://github.com/thlee99813/WorkFlowTH/releases/latest) · [팀 작업 지침](ProjectFiles/AGENTS.md) · [전체 색인](ProjectFiles/WorkFlowTH/Map.md)
 
 ## 시작하기
 
-1. 위의 **Setup.bat 다운로드**를 누른다. 저장소 전체를 복제할 필요는 없다.
-2. 아래 표에서 상황에 맞는 폴더를 고른다. 그 안에 `Setup.bat`을 넣고 더블클릭하거나, 폴더를 `Setup.bat` 위로 끌어 놓는다.
-3. 설치가 끝나면 에이전트에서 **작업 폴더**(`AGENTS.md`가 있는 위치)를 열고 새 대화를 시작한다. Codex의 환경 파일 보호를 사용하려면 프로젝트를 신뢰하고 `/hooks` 또는 설정 → Hooks에서 해당 Hook을 검토하고 신뢰한다.
+1. **Setup_WFTH.bat 다운로드**를 누른다. 저장소 전체를 복제할 필요는 없다.
+2. 아래 표에 맞춰 대상 폴더에 파일을 넣고 더블클릭하거나, 폴더를 `Setup_WFTH.bat` 위로 끌어 놓는다.
+3. **설치 대상**을 확인하고 `Y`를 입력한 뒤 Enter를 누른다. 경로를 바꾸려면 `C`를 선택한다. `N` 또는 빈 입력은 설치를 취소한다.
+4. 반영 완료 후 에이전트에서 **작업 폴더**(`AGENTS.md`가 있는 위치)를 열고 새 대화를 시작한다.
 
 | 현재 상태 | 설치할 폴더 | 설치 결과 |
 | --- | --- | --- |
@@ -16,7 +17,12 @@ Windows에서 Unity 게임잼을 준비하는 팀을 위한 작업 지침과 도
 | 기존 Unity 게임이 있음 | `Assets`, `Packages`, `ProjectSettings`가 있는 프로젝트 루트 | 공통 파일과 함께 `Assets/`에 린터 DLL과 `.meta`를 설치한다. |
 | 작업 폴더 바로 아래에 Unity 프로젝트가 하나 있음 | 상위 작업 폴더 | 지침은 상위에 두고 린터는 하위 프로젝트에 설치한다. |
 
-릴리스 버전은 `Setup.bat`의 버전이다. 단독으로 실행하면 이 저장소의 **최신 `main`** ZIP을 내려받아 `%LOCALAPPDATA%\WorkFlowTH\Releases`에 보관하고 설치기를 실행한다. 저장소 전체를 복제해 둔 경우에는 그 안의 `Setup.bat`이 로컬 배포본을 사용한다. 이때 더블클릭하면 설치할 폴더 경로를 묻는다.
+릴리스 버전은 `Setup_WFTH.bat`의 버전이다. 단독으로 실행하면 경로 확인 후 이 저장소의 **최신 `main`** ZIP을 내려받아 `%LOCALAPPDATA%\WorkFlowTH\Releases`에 보관하고 설치기를 실행한다. 전체 복제본의 `Setup_WFTH.bat`은 로컬 배포본을 사용한다. 이때 더블클릭하면 설치할 폴더 경로를 먼저 묻는다.
+
+### 최초 실행 시 확인 사항
+
+- **Windows 보안 경고**는 인터넷에서 받은 배치 파일을 실행하기 전에 표시될 수 있다. 다운로드 출처와 파일명을 확인한 뒤 실행한다. 설치 프로그램은 Windows 보안 설정을 변경하지 않는다.
+- **Codex 환경 파일 보호**는 설치기가 `.codex/hooks.json`에 등록한다. 프로젝트를 신뢰한 후 데스크톱의 **설정 → Hooks** 또는 CLI의 `/hooks`에서 새 Hook을 검토하고 신뢰한다. Hook 정의가 바뀌면 다시 검토해야 한다. 승인 전에는 해당 Hook이 실행되지 않는다.
 
 ## 나중에 Unity를 만들 때
 
@@ -79,12 +85,12 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\WorkFlowTH\ConnectUnit
 
 - [캐릭터 스킬](ProjectFiles/.agents/skills/character-illustration/SKILL.md)은 화풍과 개별 디자인을 구분한다. 개인 레퍼런스는 게임의 `WorkFlowTH/Local/References/Style/`과 `Characters/`에 둔다. Setup은 이 두 폴더를 만들고 기존 이미지를 보존한다.
 - 상반신 일러스트 한 장에 “이 캐릭터를 도트화해 줘”라고 요청하면 [픽셀 아트 스킬](ProjectFiles/.agents/skills/pixel-art/SKILL.md)이 [전신 원화 준비부터 게임용 도트 완성까지](ProjectFiles/WorkFlowTH/Art/CharacterSprite.md) 이어서 진행한다. 불규칙한 격자만 Pixel Snapper로 교정한다. Aseprite에서 마무리해 투명 PNG 한 장과 편집 파일을 만든다.
-- `Setup.bat`은 Windows x64용 [Pixel Snapper 1.0.0](https://github.com/Hugo-Dz/spritefusion-pixel-snapper/tree/eae587e790dd958d1a8ff35a4ea4a7641d74fcfc)을 게임의 `WorkFlowTH/Local/Tools/PixelSnapper/1.0.0/`에 설치한다. 실행 파일과 중간 PNG는 게임 Git에서 제외된다. [MIT 고지](Tools/PixelSnapper/LICENSE)와 [의존성 고지](Tools/PixelSnapper/THIRD-PARTY.txt)를 함께 배포한다.
+- `Setup_WFTH.bat`은 Windows x64용 [Pixel Snapper 1.0.0](https://github.com/Hugo-Dz/spritefusion-pixel-snapper/tree/eae587e790dd958d1a8ff35a4ea4a7641d74fcfc)을 게임의 `WorkFlowTH/Local/Tools/PixelSnapper/1.0.0/`에 설치한다. 실행 파일과 중간 PNG는 게임 Git에서 제외된다. [MIT 고지](Tools/PixelSnapper/LICENSE)와 [의존성 고지](Tools/PixelSnapper/THIRD-PARTY.txt)를 함께 배포한다.
 - Unity를 만들기 전에도 도트를 제작할 수 있다. `Tools/Aseprite/`에는 Aseprite 배치 모드를 호출하는 로컬 MCP 서버가 있다. `inspect_sprite`와 `pixelize`만 제공한다. 실행 중인 에디터의 미저장 내용은 사용하지 않는다.
 
 ### Aseprite MCP 자동 등록
 
-1. `Setup.bat`은 작업 폴더 설정 후 일반 설치판과 Steam 라이브러리에서 Aseprite를 찾는다. 설치 경로가 다르면 `ASEPRITE_PATH`에 실행 파일의 전체 경로를 지정한다.
+1. `Setup_WFTH.bat`은 작업 폴더 설정 후 일반 설치판과 Steam 라이브러리에서 Aseprite를 찾는다. 설치 경로가 다르면 `ASEPRITE_PATH`에 실행 파일의 전체 경로를 지정한다.
 2. Aseprite 1.3과 Node.js 22 이상을 준비한다. Codex에 포함된 Node.js도 사용할 수 있다. Setup은 설치된 Codex CLI와 Claude Code CLI 각각의 사용자 설정에 `aseprite`를 등록한다. 이 설정은 해당 PC의 다른 프로젝트에서도 사용한다. 경로는 게임 저장소에 기록하지 않는다.
 3. 새로 등록한 앱을 다시 연다. `codex mcp get aseprite` 또는 `claude mcp get aseprite`로 확인한다. 서버가 참조하는 배포 캐시 또는 복제본 폴더는 유지한다.
 

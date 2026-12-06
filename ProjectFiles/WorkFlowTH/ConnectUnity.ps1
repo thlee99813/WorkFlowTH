@@ -14,9 +14,9 @@ function Find-UnityRoot([string]$Workspace, [string]$Name) {
         (!$Name -or $_.Name -eq $Name) -and (Test-UnityRoot $_.FullName)
     })
     if ($children.Count -eq 1) { return $children[0].FullName }
-    if ($Name) { throw "바로 아래에서 Unity 프로젝트를 찾지 못했어. $Name" }
+    if ($Name) { throw "하위 Unity 프로젝트 검색 실패. $Name" }
     if ($children.Count -gt 1) {
-        Write-Warning "Unity 프로젝트가 여러 개야. ConnectUnity.ps1 -Project 폴더명으로 선택해 줘. $($children.Name -join ', ')"
+        Write-Warning "Unity 프로젝트 여러 개 감지. ConnectUnity.ps1 -Project 폴더명으로 대상 지정 필요. $($children.Name -join ', ')"
     }
 }
 
@@ -27,14 +27,14 @@ function Assert-SafeTarget([string]$Root, [string]$Path) {
         $item = Get-Item -LiteralPath $itemPath -Force -ErrorAction SilentlyContinue
         if ($item) {
             if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
-                throw "설치 경로에 링크가 있어. 대상을 먼저 확인해 줘. 경로: $itemPath"
+                throw "설치 경로에 링크 감지. 대상 확인 필요 : $itemPath"
             }
             if ($itemPath -ne $Path -and -not $item.PSIsContainer) {
-                throw "이 위치에 폴더가 필요해. 경로: $itemPath"
+                throw "폴더 경로에 파일 존재 : $itemPath"
             }
         }
         $itemPath = [IO.Path]::GetDirectoryName($itemPath)
-        if (!$itemPath) { throw "설치 경로가 프로젝트 밖에 있어. 경로: $Path" }
+        if (!$itemPath) { throw "프로젝트 외부 경로 감지 : $Path" }
     }
 }
 
@@ -42,7 +42,7 @@ if ($MyInvocation.InvocationName -eq '.') { return }
 $ErrorActionPreference = 'Stop'
 $workspace = Split-Path -Parent $PSScriptRoot
 $unity = Find-UnityRoot $workspace $Project
-if (!$unity) { Write-Host 'Unity 연결 보류. 기획과 아트 작업은 계속할 수 있어.'; return }
+if (!$unity) { Write-Host 'Unity 연결 보류. 기획 및 아트 작업 가능.'; return }
 
 $copies = @()
 foreach ($name in 'WorkFlowTH.Lint.dll.meta','WorkFlowTH.Lint.dll') {
@@ -50,16 +50,16 @@ foreach ($name in 'WorkFlowTH.Lint.dll.meta','WorkFlowTH.Lint.dll') {
     $target = Join-Path $unity "Assets/$name"
     Assert-SafeTarget $workspace $source
     Assert-SafeTarget $workspace $target
-    if ([IO.Directory]::Exists($target)) { throw "파일 경로에 폴더가 있어. $target" }
+    if ([IO.Directory]::Exists($target)) { throw "파일 경로에 폴더 존재. $target" }
     if ([IO.File]::Exists($target)) {
         if ([IO.File]::Exists($source) -and
             ![Collections.StructuralComparisons]::StructuralEqualityComparer.Equals(
                 [IO.File]::ReadAllBytes($source), [IO.File]::ReadAllBytes($target))) {
-            throw "기존 파일을 보존했어. Setup에서 업데이트 여부를 확인해 줘. $target"
+            throw "기존 파일 유지. 설치 프로그램에서 업데이트 확인 필요. $target"
         }
         continue
     }
-    if (![IO.File]::Exists($source)) { throw "린터 원본이 없어. 작업 폴더에 Setup을 다시 실행해 줘. $name" }
+    if (![IO.File]::Exists($source)) { throw "린터 원본 누락. 작업 폴더에 설치 프로그램 재실행 필요. $name" }
     $copies += @{ Source = $source; Target = $target }
 }
 foreach ($copy in $copies) { [IO.File]::Copy($copy.Source, $copy.Target, $false) }

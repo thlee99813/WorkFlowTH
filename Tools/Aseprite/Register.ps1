@@ -12,7 +12,7 @@ function Find-Application([string]$Name, [string[]]$Fallbacks) {
 function Find-Aseprite {
     if ($env:ASEPRITE_PATH) {
         if ([IO.File]::Exists($env:ASEPRITE_PATH)) { return [IO.Path]::GetFullPath($env:ASEPRITE_PATH) }
-        Write-Warning 'ASEPRITE_PATH 경로를 찾지 못해 기본 설치 위치를 확인해.'
+        Write-Warning 'ASEPRITE_PATH 경로 확인 실패. 기본 설치 위치 검색 중.'
     }
     $app = Find-Application 'aseprite.exe' @(
         "$env:ProgramFiles\Aseprite\Aseprite.exe"
@@ -57,12 +57,12 @@ function Find-Node {
 }
 
 function Register-Server([string]$Client, [string]$Cli) {
-    if (!$Cli) { Write-Host "Aseprite MCP 건너뜀. $Client CLI를 찾지 못했어."; return }
+    if (!$Cli) { Write-Host "Aseprite MCP : 변경 없음. $Client CLI를 찾을 수 없습니다."; return }
     # Native CLIs may write diagnostics on stderr even on success (Windows PowerShell).
     $ErrorActionPreference = 'Continue'
     if ($Client -eq 'Codex') {
         $raw = & $Cli mcp list --json 2>$null | Out-String
-        if ($LASTEXITCODE -ne 0 -or $raw.Trim() -notmatch '^\[') { throw 'MCP 목록을 읽지 못했어.' }
+        if ($LASTEXITCODE -ne 0 -or $raw.Trim() -notmatch '^\[') { throw 'MCP 목록 조회 실패.' }
         $servers = ConvertFrom-Json -InputObject $raw -ErrorAction Stop
         $exists = @($servers | Where-Object { $_ -and $_.name -eq 'aseprite' }).Count -gt 0
         $add = @('mcp', 'add', 'aseprite', '--')
@@ -70,30 +70,30 @@ function Register-Server([string]$Client, [string]$Cli) {
         $response = & $Cli mcp get aseprite 2>&1 | Out-String
         $exists = $LASTEXITCODE -eq 0
         if (!$exists -and $response -notmatch '(?i)no (?:MCP )?server found|server .?aseprite.? (?:not found|does not exist)') {
-            throw '기존 MCP 등록을 확인하지 못했어.'
+            throw '기존 MCP 등록 상태 확인 실패.'
         }
         $add = @('mcp', 'add', '--scope', 'user', '--transport', 'stdio', 'aseprite', '--')
     }
-    if ($exists) { Write-Host "$Client MCP 유지. 기존 aseprite 설정을 변경하지 않았어."; return }
+    if ($exists) { Write-Host "$Client Aseprite MCP : 기존 설정 유지."; return }
     $add += @($node, $server, $aseprite)
     & $Cli @add *> $null
-    if ($LASTEXITCODE -ne 0) { throw '사용자 설정에 등록하지 못했어.' }
-    Write-Host "$Client 사용자 설정에 Aseprite MCP를 등록했어. 앱을 다시 열어 줘."
+    if ($LASTEXITCODE -ne 0) { throw '사용자 설정 등록 실패.' }
+    Write-Host "$Client Aseprite MCP : 등록 완료. 앱 재시작 필요."
 }
 
 $server = Join-Path $PSScriptRoot 'server.mjs'
 if (![IO.File]::Exists($server) -or ![IO.File]::Exists((Join-Path $PSScriptRoot 'pixel-art.lua'))) {
-    throw 'WorkFlowTH의 Aseprite 서버 파일을 확인해 줘.'
+    throw 'Aseprite 서버 파일 누락.'
 }
 $aseprite = Find-Aseprite
-if (!$aseprite) { Write-Host 'Aseprite MCP 건너뜀. Aseprite 설치 후 Setup을 다시 실행해 줘.'; return }
+if (!$aseprite) { Write-Host 'Aseprite MCP : 변경 없음. Aseprite 설치 후 재실행 필요.'; return }
 $node = Find-Node
-if (!$node) { Write-Host 'Aseprite MCP 건너뜀. Node.js 22 이상이 필요해.'; return }
+if (!$node) { Write-Host 'Aseprite MCP : 변경 없음. Node.js 22 이상 필요.'; return }
 $clients = [ordered]@{
     'Codex' = Find-Application 'codex' @("$env:LOCALAPPDATA\Programs\OpenAI\Codex\bin\codex.exe", "$env:APPDATA\npm\codex.cmd")
     'Claude Code' = Find-Application 'claude' @("$env:USERPROFILE\.local\bin\claude.exe", "$env:APPDATA\npm\claude.cmd")
 }
 foreach ($client in $clients.Keys) {
     try { Register-Server $client $clients[$client] }
-    catch { Write-Warning "$client Aseprite MCP 건너뜀. $($_.Exception.Message)" }
+    catch { Write-Warning "$client Aseprite MCP 등록 보류. $($_.Exception.Message)" }
 }

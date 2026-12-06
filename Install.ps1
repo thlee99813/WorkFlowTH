@@ -1,5 +1,5 @@
 ﻿[CmdletBinding()]
-param([string]$ProjectPath = $env:WORKFLOWTH_TARGET)
+param([string]$ProjectPath = $env:WORKFLOWTH_TARGET, [string]$ConfirmedPath)
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
@@ -33,7 +33,7 @@ function Install-PixelSnapper([string]$Root) {
         Assert-SafeTarget $Root $target
         if ([IO.File]::Exists($target)) {
             if ((Get-ReleaseHash $target) -eq (Get-ReleaseHash $sourcePath)) { continue }
-            throw "기존 파일이 달라서 보존했어. 경로: $target"
+            throw "기존 파일과 내용 불일치. 원본 유지 : $target"
         }
         Publish-File $target ([IO.File]::ReadAllBytes($sourcePath)) ''
     }
@@ -44,13 +44,13 @@ function Merge-ProjectHooks([string]$Existing, [string]$Incoming) {
     $config = Read-ComparableText $Existing | ConvertFrom-Json
     $group = (Read-ComparableText $Incoming | ConvertFrom-Json).hooks.PreToolUse[0]
     if (!$config -or !$config.PSObject.Properties['hooks'] -or $config.hooks -isnot [pscustomobject]) {
-        throw "Codex Hook 설정의 hooks 객체를 확인해 줘: $Existing"
+        throw "Codex Hook 설정 오류. hooks 객체 확인 필요 : $Existing"
     }
     $events = $config.hooks.PSObject.Properties['PreToolUse']
     if (!$events) {
         $config.hooks | Add-Member -NotePropertyName PreToolUse -NotePropertyValue @($group)
     } else {
-        if ($events.Value -isnot [array]) { throw "PreToolUse에 Hook 배열이 필요해: $Existing" }
+        if ($events.Value -isnot [array]) { throw "Codex Hook 설정 오류. PreToolUse 배열 확인 필요 : $Existing" }
         foreach ($entry in $events.Value) {
             if (($entry | ConvertTo-Json -Depth 100 -Compress) -ceq ($group | ConvertTo-Json -Depth 100 -Compress)) { return }
         }
@@ -83,7 +83,7 @@ function Publish-File([string]$Path, [byte[]]$Bytes, [string]$PreviousHash) {
     try {
         [IO.File]::WriteAllBytes($staged, $Bytes)
         if ($PreviousHash) {
-            if ((Get-ReleaseHash $Path) -ne $PreviousHash) { throw "설치 중 파일이 변경됐어: $Path" }
+            if ((Get-ReleaseHash $Path) -ne $PreviousHash) { throw "설치 중 파일 변경 감지 : $Path" }
             [IO.File]::Replace($staged, $Path, [System.Management.Automation.Language.NullString]::Value)
         } else { [IO.File]::Move($staged, $Path) }
     } finally {
@@ -93,15 +93,23 @@ function Publish-File([string]$Path, [byte[]]$Bytes, [string]$PreviousHash) {
 
 try {
     if ([string]::IsNullOrWhiteSpace($ProjectPath)) {
-        $ProjectPath = (Read-Host '빈 작업 폴더 또는 Unity 프로젝트 폴더 경로를 입력해 줘').Trim().Trim('"')
+        $ProjectPath = ([string](Read-Host '작업 폴더 또는 Unity 프로젝트 폴더 경로 입력 ')).Trim().Trim('"')
     }
-    if (-not $ProjectPath) { throw '작업 폴더를 지정해 줘.' }
+    if (!$ProjectPath) { Write-Host '설치 취소'; exit 0 }
     $root = (Get-Item -LiteralPath $ProjectPath).FullName
     if ($root.Length -gt [IO.Path]::GetPathRoot($root).Length) {
         $root = $root.TrimEnd('\', '/')
     }
     if (![IO.Directory]::Exists($root) -or $root -eq [IO.Path]::GetPathRoot($root) -or $root -eq $PSScriptRoot) {
-        throw '드라이브 루트와 배포 폴더를 제외한 작업 폴더를 선택해 줘.'
+        throw '설치 대상 오류. 드라이브 루트 및 배포 폴더 선택 불가.'
+    }
+    # 직접 실행하거나 이전 버전의 배치 파일에서 호출한 경우에도 쓰기 전에 확인한다.
+    if ($ConfirmedPath -ne $root) {
+        Write-Host "설치 대상 : $root"
+        if (([string](Read-Host '설치 진행 [Y] / 취소 [N, Enter] ')).Trim() -ne 'Y') {
+            Write-Host '설치 취소'
+            exit 0
+        }
     }
     $unity = Find-UnityRoot $root
     $legacy = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'PreviousRelease.json') -Encoding UTF8 -Raw | ConvertFrom-Json
@@ -115,27 +123,27 @@ try {
     }
     if ($hasGit) {
         $prefix = git -C $root rev-parse --show-prefix
-        if ($LASTEXITCODE -ne 0) { throw 'Git 저장소에서 프로젝트의 상대 경로를 확인할 수 없어.' }
+        if ($LASTEXITCODE -ne 0) { throw 'Git 프로젝트 상대 경로 확인 실패.' }
         $exclude = git -C $root rev-parse --path-format=absolute --git-path info/exclude
-        if ($LASTEXITCODE -ne 0) { throw 'Git 저장소의 제외 규칙 파일 위치를 찾을 수 없어.' }
+        if ($LASTEXITCODE -ne 0) { throw 'Git 제외 규칙 파일 경로 확인 실패.' }
 
         $tracked = git -C $root --literal-pathspecs ls-files -- WorkFlowTH/Local
-        if ($LASTEXITCODE -ne 0) { throw 'Git에서 추적하는 파일 목록을 확인할 수 없어.' }
-        if ($tracked) { throw 'Git이 WorkFlowTH/Local 안의 파일을 이미 추적하고 있어. 설치 전에 해당 파일을 확인해 줘.' }
+        if ($LASTEXITCODE -ne 0) { throw 'Git 추적 파일 목록 조회 실패.' }
+        if ($tracked) { throw 'WorkFlowTH/Local 내 Git 추적 파일 발견. 개인 파일 확인 필요.' }
 
         $inputRoot = ([string]$prefix).TrimEnd('/')
         if (-not $inputRoot) { $inputRoot = '.' }
         $hookPath = git -C $root rev-parse --path-format=absolute --git-path hooks/pre-commit
-        if ($LASTEXITCODE -ne 0) { throw 'Git pre-commit 위치를 찾을 수 없어.' }
+        if ($LASTEXITCODE -ne 0) { throw 'Git pre-commit 경로 확인 실패.' }
         $customHooks = git -C $root config --get core.hooksPath
-        if ($LASTEXITCODE -gt 1) { throw 'Git Hook 설정을 읽을 수 없어.' }
+        if ($LASTEXITCODE -gt 1) { throw 'Git Hook 설정 조회 실패.' }
         $oldHook = [IO.File]::Exists($hookPath) -and !$customHooks -and (Get-ReleaseHash $hookPath) -eq $legacy.dispatcher
         if (!$oldHook -and [IO.File]::Exists($hookPath) -and (Read-ComparableText $hookPath) -match 'WorkFlowTH/Hooks/check-input') {
-            throw "기존 Git Hook에서 WorkFlowTH/Hooks/check-input 호출만 제거하고 재실행해 줘: $hookPath"
+            throw "기존 Git Hook에서 WorkFlowTH/Hooks/check-input 호출 제거 후 재실행 필요 : $hookPath"
         }
     }
     $source = Join-Path $PSScriptRoot 'ProjectFiles'
-    if (-not [IO.File]::Exists((Join-Path $source 'AGENTS.md'))) { throw '배포 폴더에서 ProjectFiles/AGENTS.md를 찾을 수 없어.' }
+    if (-not [IO.File]::Exists((Join-Path $source 'AGENTS.md'))) { throw '배포 파일 누락. ProjectFiles/AGENTS.md' }
     # 게임 저장소에서 관리하는 문서는 처음 설치할 때만 만든다.
     $projectFiles = @('WorkFlowTH/Specs/Map.md', 'WorkFlowTH/Project/ProjectAgent.md', 'WorkFlowTH/Project/TODO.md')
     $pending = @()
@@ -186,7 +194,7 @@ try {
         else { $conflicts += $known.Name }
     }
     if ($conflicts.Count) {
-        throw ("기존 공유 파일이 배포본과 충돌해. 아래 경로를 확인한 뒤 다시 실행해 줘." + [Environment]::NewLine + ($conflicts -join [Environment]::NewLine))
+        throw ("기존 공유 파일과 충돌. 다음 경로 확인 후 재실행 필요." + [Environment]::NewLine + ($conflicts -join [Environment]::NewLine))
     }
 
     $localAgent = Join-Path $root 'WorkFlowTH/Local/LocalAgent.md'
@@ -194,10 +202,10 @@ try {
         Join-Path $root "WorkFlowTH/Local/$_"
     }
     Assert-SafeTarget $root $localAgent
-    if ([IO.Directory]::Exists($localAgent)) { throw 'LocalAgent.md는 파일이어야 해.' }
+    if ([IO.Directory]::Exists($localAgent)) { throw 'LocalAgent.md 경로에 폴더 존재. 파일 경로 확인 필요.' }
     foreach ($folder in $localFolders) {
         Assert-SafeTarget $root $folder
-        if ([IO.File]::Exists($folder)) { throw "이 위치에 폴더가 필요해: $folder" }
+        if ([IO.File]::Exists($folder)) { throw "폴더 경로에 파일 존재 : $folder" }
     }
 
     if ($hasGit) {
@@ -205,45 +213,49 @@ try {
         $pattern = '/' + ([string]$prefix).Replace('[', '\[').Replace('*', '\*').Replace('?', '\?') + 'WorkFlowTH/Local/'
         Add-ExcludeRule $exclude $pattern
         git -C $root check-ignore -q -- WorkFlowTH/Local/
-        if ($LASTEXITCODE -ne 0) { throw '다른 Git 규칙 때문에 개인 폴더가 제외되지 않았어. 제외 규칙을 확인해 줘.' }
+        if ($LASTEXITCODE -ne 0) { throw '개인 폴더 Git 제외 실패. 기존 제외 규칙 확인 필요.' }
     }
-    Write-Host "설치 대상: $root"
-    if ($unity) { Write-Host "Unity 프로젝트: $unity" }
-    else { Write-Host '기획·아트·TODO를 먼저 설치해. Unity 연결은 첫 Unity 작업까지 보류해.' }
-    if (!$hasGit) { Write-Host 'Git 저장소 감지 안 됨. 나중에 Git을 초기화해도 WorkFlowTH/Local/은 제외돼.' }
+    if ($unity) { Write-Host "Unity 프로젝트 : $unity" }
+    else { Write-Host 'Unity 프로젝트 : 감지되지 않음. 린터 연결 보류.' }
+    if (!$hasGit) { Write-Host 'Git 저장소 : 감지되지 않음. 개인 폴더 제외 규칙 유지.' }
     foreach ($entry in $pending) {
         $bytes = $entry.Merged
         if ($null -eq $bytes) { $bytes = [IO.File]::ReadAllBytes($entry.Source) }
         Publish-File $entry.Target $bytes $entry.Previous
-        Write-Host "설치한 파일: $($entry.Name)"
+        Write-Verbose "반영 파일 : $($entry.Name)"
     }
     if ($hasGit) {
         $registered = @(git -C $root config --local --get-all workflowth.inputRoot)
-        if ($LASTEXITCODE -gt 1) { throw '이전 입력 Hook 설정을 읽을 수 없어.' }
+        if ($LASTEXITCODE -gt 1) { throw '이전 입력 Hook 설정 조회 실패.' }
         if ($registered -ccontains $inputRoot) {
             git -C $root config --local --fixed-value --unset-all workflowth.inputRoot $inputRoot
-            if ($LASTEXITCODE -ne 0) { throw '이전 입력 Hook 등록을 정리할 수 없어.' }
+            if ($LASTEXITCODE -ne 0) { throw '이전 입력 Hook 등록 해제 실패.' }
         }
         if ($oldHook -and !@($registered | Where-Object { $_ -cne $inputRoot }).Count -and (Get-ReleaseHash $hookPath) -eq $legacy.dispatcher) {
             [IO.File]::Delete($hookPath)
         }
     }
     foreach ($entry in $obsolete) {
-        if ((Get-ReleaseHash $entry.Path) -ne $entry.Hash) { throw "설치 중 파일이 변경됐어: $($entry.Path)" }
+        if ((Get-ReleaseHash $entry.Path) -ne $entry.Hash) { throw "설치 중 파일 변경 감지 : $($entry.Path)" }
         [IO.File]::Delete($entry.Path)
     }
     foreach ($folder in $localFolders) { [void][IO.Directory]::CreateDirectory($folder) }
     if (-not [IO.File]::Exists($localAgent)) {
         Publish-File $localAgent ($utf8.GetBytes("# 개인 지침`n`n이 게임 프로젝트에서 계속 적용할 개인 지침을 기록한다.`n"))
-        Write-Host '개인 지침 파일을 만들었어. 경로: WorkFlowTH/Local/LocalAgent.md'
+        Write-Host '개인 지침 생성 : WorkFlowTH/Local/LocalAgent.md'
     }
     try { Install-PixelSnapper $root }
-    catch { Write-Warning "Pixel Snapper 설치 건너뜀. $($_.Exception.Message)" }
+    catch { Write-Warning "Pixel Snapper 설치 보류. $($_.Exception.Message)" }
     if ($env:WORKFLOWTH_SKIP_MCP -ne '1') {
         try { & (Join-Path $PSScriptRoot 'Tools/Aseprite/Register.ps1') }
-        catch { Write-Warning "Aseprite MCP 건너뜀. $($_.Exception.Message)" }
+        catch { Write-Warning "Aseprite MCP 등록 보류. $($_.Exception.Message)" }
     }
-    Write-Host "설치 완료. 공유 파일 $($pending.Count)개를 반영했어. Codex의 /hooks 또는 설정 > Hooks에서 .env 보호 Hook을 검토하고 신뢰해 줘."
+    if ($pending | Where-Object { $_.Name.Replace('\', '/') -eq '.codex/hooks.json' }) {
+        Write-Host 'Codex .env 보호 Hook : 등록 완료. 최초 사용 전 설정 > Hooks 또는 /hooks에서 검토 및 신뢰 필요.'
+    }
+    if ($pending.Count -or $obsolete.Count) {
+        Write-Host "반영 완료. 설치·갱신 $($pending.Count)개, 정리 $($obsolete.Count)개."
+    } else { Write-Host '반영 완료. 배포 파일 변경 없음.' }
     exit 0
 } catch {
     [Console]::Error.WriteLine("WorkFlowTH 설치 실패. " + $_.Exception.Message)

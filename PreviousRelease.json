@@ -1,6 +1,9 @@
 {
   "dispatcher": "784f39f55c98cbcb4ab34689894d5fe82c70e6fe469a492211c667e4c787a46a",
   "files": {
+    "WorkFlowTH/ConnectUnity.ps1": [
+      "9fb1193f05a1978bc1963431ea936b4fe5004a85bbb93063b7e9505a777b3f23"
+    ],
     ".agents/skills/unity-batch-assets/SKILL.md": [
       "70bcf635295cdd8a0368d460e793277be751cace819b002993e1dddc4e878392"
     ],
