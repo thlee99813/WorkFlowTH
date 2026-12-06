@@ -13,7 +13,7 @@
 
 <p align="center">
   <a href="https://github.com/thlee99813/WorkFlowTH/releases/latest/download/Setup_WFTH.bat">
-    <img src="https://img.shields.io/badge/%E2%AC%87_DOWNLOAD-Setup__WFTH.bat-238636?style=for-the-badge&amp;logo=github&amp;logoColor=white" height="38" alt="Setup_WFTH.bat 다운로드">
+    <img src="https://img.shields.io/badge/%E2%AC%87_DOWNLOAD-Setup__WFTH.bat-238636?style=for-the-badge&amp;logo=github&amp;logoColor=white" height="45" alt="Setup_WFTH.bat 다운로드">
   </a>
 </p>
 
