@@ -9,6 +9,32 @@ exit /b %result%
 :powershell
 $ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
+
+function Read-InstallChoice {
+    if ([Console]::IsInputRedirected) {
+        $answer = ([string](Read-Host '설치 [Y] / 경로 변경 [N] ')).Trim()
+        if ($answer -in 'Y','N') { return $answer }
+        return 'Cancel'
+    }
+    $choice = 'Y'
+    Write-Host '방향키로 선택 후 Enter 입력. Esc 취소.'
+    while ($true) {
+        if ($choice -eq 'Y') { $menu = '▶ Y 설치     N 경로 변경' }
+        else { $menu = '  Y 설치   ▶ N 경로 변경' }
+        Write-Host -NoNewline "`r$menu"
+        $key = [Console]::ReadKey($true).Key
+        switch ($key) {
+            'Enter'  { Write-Host ''; return $choice }
+            'Escape' { Write-Host ''; return 'Cancel' }
+            'Y' { $choice = 'Y' }
+            'N' { $choice = 'N' }
+            { $_ -in 'LeftArrow','UpArrow','RightArrow','DownArrow' } {
+                if ($choice -eq 'Y') { $choice = 'N' } else { $choice = 'Y' }
+            }
+        }
+    }
+}
+
 try {
     $dir = Split-Path -Parent $env:WORKFLOWTH_SETUP
     $target = $env:WORKFLOWTH_TARGET
@@ -18,21 +44,23 @@ try {
     if ($download -and !$target) { $target = $dir }
     Write-Host 'WorkFlowTH | 설치 및 업데이트'
     while ($true) {
-        if (!$target) { $target = ([string](Read-Host '작업 폴더 또는 Unity 프로젝트 폴더 경로 입력 ')).Trim().Trim('"') }
+        if (!$target) { $target = ([string](Read-Host '작업 폴더 또는 Unity 프로젝트 폴더 경로 입력 (빈 값은 취소) ')).Trim().Trim('"') }
         if (!$target) { Write-Host '설치 취소'; exit 0 }
         $item = Get-Item -LiteralPath $target -Force -ErrorAction SilentlyContinue
         if (!$item -or !$item.PSIsContainer -or $item.PSProvider.Name -ne 'FileSystem') {
-            throw "폴더를 찾을 수 없습니다. $target"
+            Write-Host "폴더를 찾을 수 없습니다. $target"
+            $target = $null
+            continue
         }
         $target = $item.FullName.TrimEnd('\','/')
         if (!$item.Parent -or (!$download -and $target -eq $dir)) { throw '설치 대상 오류. 드라이브 루트 및 배포 폴더 선택 불가.' }
         Write-Host ""
-        Write-Host "설치 대상 : $target"
+        Write-Host "설치 경로 : $target"
         if ($download) { Write-Host '배포 원본 : GitHub / thlee99813/WorkFlowTH (main)' }
         else { Write-Host "배포 원본 : $dir" }
-        $answer = ([string](Read-Host '설치 진행 [Y] / 경로 변경 [C] / 취소 [N, Enter] ')).Trim()
+        $answer = Read-InstallChoice
         if ($answer -eq 'Y') { break }
-        if ($answer -ne 'C') { Write-Host '설치 취소'; exit 0 }
+        if ($answer -ne 'N') { Write-Host '설치 취소'; exit 0 }
         $target = $null
     }
     if ($download) {
