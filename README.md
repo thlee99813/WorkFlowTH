@@ -1,6 +1,6 @@
 # WorkFlowTH
 
-Windows에서 Unity 6000.3.23f1을 기준으로 사용하는 게임잼용 Codex 작업 지침이다. 게임 저장소에 설치하면 팀이 씬·프리팹 작업 방식, 시스템 Spec, 커밋 형식을 공유한다.
+Windows에서 Unity 6000.3.23f1을 기준으로 사용하는 게임잼용 작업 지침이다. 게임 저장소에 설치하면 팀이 씬·프리팹 작업 방식, 시스템 Spec, 커밋 형식을 공유한다.
 
 ## 설치와 업데이트
 
@@ -11,7 +11,7 @@ Windows에서 Unity 6000.3.23f1을 기준으로 사용하는 게임잼용 Codex 
 1. Git for Windows를 설치하고 게임 저장소 밖에 WorkFlowTH를 복제한다.
 2. Git 작업 트리에 있는 Unity 프로젝트 폴더를 `Setup.bat` 위로 끌어 놓는다. 각 팀원은 자기 복제본에서 한 번 실행한다.
 3. 팀원 한 명이 설치된 `AGENTS.md`, `.agents/`, `.codex/`, `WorkFlowTH/`의 공유 파일과 린터 DLL·메타 파일을 게임 저장소에 커밋한다. 개인 지침은 Git에서 제외된 `WorkFlowTH/Local/LocalAgent.md`에 둔다.
-4. Codex에서 Unity 프로젝트를 열고 프로젝트를 신뢰한다. CLI의 `/hooks` 또는 데스크톱의 설정 → Hooks에서 새 Hook을 검토하고 신뢰한다.
+4. Agemt에서 Unity 프로젝트를 열고 프로젝트를 신뢰한다. CLI의 `/hooks` 또는 데스크톱의 설정 → Hooks에서 새 Hook을 검토하고 신뢰한다.
 
 업데이트는 배포 저장소에서 `git pull --ff-only` 후 Setup을 다시 실행한다. 최초 배포본(`1a74ce3`)부터 main에 배포한 원본 파일을 업데이트 대상으로 지원한다. 팀이 수정한 파일과 충돌하면 교체 전에 멈추고 경로를 표시한다. 기존 `.codex/hooks.json`에는 환경 파일 보호 Hook을 한 번만 추가한다. 게임별 팀 규칙과 팀 TODO, Spec 색인은 처음 설치할 때만 만든다. 기존 개인 파일은 보존한다.
 
@@ -33,7 +33,7 @@ Windows에서 Unity 6000.3.23f1을 기준으로 사용하는 게임잼용 Codex 
 
 - [캐릭터 스킬](ProjectFiles/.agents/skills/character-illustration/SKILL.md)은 화풍과 개별 디자인을 구분한다. 개인 레퍼런스는 게임의 `WorkFlowTH/Local/References/Style/`과 `Characters/`에 둔다. Setup은 이 두 폴더를 만들고 기존 이미지를 보존한다.
 - 상반신 일러스트 한 장에 “이 캐릭터를 도트화해 줘”라고 요청하면 [픽셀 아트 스킬](ProjectFiles/.agents/skills/pixel-art/SKILL.md)이 [전신 원화 준비부터 게임용 도트 완성까지](ProjectFiles/WorkFlowTH/Art/CharacterSprite.md) 이어서 진행한다. 불규칙한 격자만 Pixel Snapper로 교정한다. Aseprite에서 마무리해 투명 PNG 한 장과 편집 파일을 만든다.
-- `Setup.bat`은 Windows x64용 [Pixel Snapper 1.0.0](https://github.com/Hugo-Dz/spritefusion-pixel-snapper/tree/eae587e790dd958d1a8ff35a4ea4a7641d74fcfc)을 게임의 `WorkFlowTH/Local/Tools/PixelSnapper/1.0.0/`에 설치한다. Rust 설치나 수동 실행은 필요 없다. 실행 파일과 중간 PNG는 게임 Git에서 제외된다. [MIT 고지](Tools/PixelSnapper/LICENSE)와 [의존성 고지](Tools/PixelSnapper/THIRD-PARTY.txt)를 함께 배포한다.
+- `Setup.bat`은 Windows x64용 [Pixel Snapper 1.0.0](https://github.com/Hugo-Dz/spritefusion-pixel-snapper/tree/eae587e790dd958d1a8ff35a4ea4a7641d74fcfc)을 게임의 `WorkFlowTH/Local/Tools/PixelSnapper/1.0.0/`에 설치한다. 실행 파일과 중간 PNG는 게임 Git에서 제외된다. [MIT 고지](Tools/PixelSnapper/LICENSE)와 [의존성 고지](Tools/PixelSnapper/THIRD-PARTY.txt)를 함께 배포한다.
 - 이 저장소의 `Tools/Aseprite/`에는 Aseprite 배치 모드를 호출하는 로컬 MCP 서버가 있다. `inspect_sprite`와 `pixelize`만 제공한다. 실행 중인 에디터의 미저장 내용은 사용하지 않는다.
 
 ### Aseprite MCP 자동 등록
@@ -54,7 +54,7 @@ Windows에서 Unity 6000.3.23f1을 기준으로 사용하는 게임잼용 Codex 
 
 Codex가 패치를 적용하기 전에 추가·수정·삭제·이동 경로를 검사한다. `.env`, `.env.local` 등은 차단하고 정확히 `.env.example`인 샘플 파일은 허용한다. 셸 명령에 보호 대상 경로가 직접 나타나면 존재와 속성을 확인하는 단독 `Test-Path`, `Get-Item`만 허용한다. `cat`, `type`, `Get-Content` 등으로 내용을 읽는 요청은 차단한다. Hook 자체는 파일 내용과 명령을 기록하지 않는다.
 
-이 Hook은 신뢰한 프로젝트의 Codex 편집·셸 도구에 적용된다. 동적으로 조합한 셸 경로, 별도 프로그램·외부 편집기와 모든 MCP 쓰기까지 통제하려면 운영체제나 샌드박스의 파일 권한을 사용한다. [Codex Hook 동작 범위](https://developers.openai.com/codex/hooks/)
+이 Hook은 신뢰한 프로젝트의 편집·셸 도구에 적용된다. 동적으로 조합한 셸 경로, 별도 프로그램·외부 편집기와 모든 MCP 쓰기까지 통제하려면 운영체제나 샌드박스의 파일 권한을 사용한다. [Codex Hook 동작 범위](https://developers.openai.com/codex/hooks/)
 
 ## 린터 배포
 
