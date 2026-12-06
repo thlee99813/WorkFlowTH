@@ -7,7 +7,9 @@ Unity 프로젝트를 만들면 같은 폴더에서 구현을 이어 간다.
 **[⬇ Setup_WFTH.bat 다운로드](https://github.com/thlee99813/WorkFlowTH/releases/latest/download/Setup_WFTH.bat)**
 
 [릴리스 노트](https://github.com/thlee99813/WorkFlowTH/releases/latest)
+
 [팀 작업 지침](ProjectFiles/AGENTS.md)
+
 [전체 색인](ProjectFiles/WorkFlowTH/Map.md)
 
 ## 시작하기
