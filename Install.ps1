@@ -22,23 +22,7 @@ function Get-ReleaseHash([string]$Path) {
     } finally { $sha.Dispose() }
 }
 
-function Assert-SafeTarget([string]$Root, [string]$Path) {
-    # 경로를 한 단계씩 확인해 정션과 끊어진 링크도 감지한다.
-    $itemPath = $Path
-    while ($itemPath -ne $Root) {
-        $item = Get-Item -LiteralPath $itemPath -Force -ErrorAction SilentlyContinue
-        if ($item) {
-            if ($item.Attributes -band [IO.FileAttributes]::ReparsePoint) {
-                throw "설치 경로에 링크가 있어. 대상을 먼저 확인해 줘. 경로: $itemPath"
-            }
-            if ($itemPath -ne $Path -and -not $item.PSIsContainer) {
-                throw "이 위치에 폴더가 필요해. 경로: $itemPath"
-            }
-        }
-        $itemPath = [IO.Path]::GetDirectoryName($itemPath)
-        if (-not $itemPath) { throw "설치 경로가 프로젝트 밖에 있어. 경로: $Path" }
-    }
-}
+. (Join-Path $PSScriptRoot 'ProjectFiles/WorkFlowTH/ConnectUnity.ps1')
 
 function Install-PixelSnapper([string]$Root) {
     $sourceDir = Join-Path $PSScriptRoot 'Tools/PixelSnapper'
@@ -109,44 +93,47 @@ function Publish-File([string]$Path, [byte[]]$Bytes, [string]$PreviousHash) {
 
 try {
     if ([string]::IsNullOrWhiteSpace($ProjectPath)) {
-        $ProjectPath = (Read-Host 'Unity 프로젝트 폴더 경로를 입력해 줘').Trim().Trim('"')
+        $ProjectPath = (Read-Host '빈 작업 폴더 또는 Unity 프로젝트 폴더 경로를 입력해 줘').Trim().Trim('"')
     }
-    if (-not $ProjectPath) { throw 'Unity 프로젝트 폴더를 지정해 줘.' }
+    if (-not $ProjectPath) { throw '작업 폴더를 지정해 줘.' }
     $root = (Get-Item -LiteralPath $ProjectPath).FullName
     if ($root.Length -gt [IO.Path]::GetPathRoot($root).Length) {
         $root = $root.TrimEnd('\', '/')
     }
-    foreach ($folder in 'Assets', 'Packages') {
-        if (-not [IO.Directory]::Exists((Join-Path $root $folder))) {
-            throw "Unity 프로젝트 루트를 선택해 줘. 필요한 폴더를 찾을 수 없어: $folder"
+    if (![IO.Directory]::Exists($root) -or $root -eq [IO.Path]::GetPathRoot($root) -or $root -eq $PSScriptRoot) {
+        throw '드라이브 루트와 배포 폴더를 제외한 작업 폴더를 선택해 줘.'
+    }
+    $unity = Find-UnityRoot $root
+    $legacy = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'PreviousRelease.json') -Encoding UTF8 -Raw | ConvertFrom-Json
+    $hasGit = $false
+    if (Get-Command git -CommandType Application -ErrorAction SilentlyContinue) {
+        $hasGit = & {
+            $ErrorActionPreference = 'Continue'
+            $inTree = git -C $root rev-parse --is-inside-work-tree 2>$null
+            return $LASTEXITCODE -eq 0 -and $inTree -eq 'true'
         }
     }
-    if (-not [IO.File]::Exists((Join-Path $root 'ProjectSettings/ProjectVersion.txt'))) {
-        throw 'ProjectSettings/ProjectVersion.txt 파일을 찾을 수 없어.'
+    if ($hasGit) {
+        $prefix = git -C $root rev-parse --show-prefix
+        if ($LASTEXITCODE -ne 0) { throw 'Git 저장소에서 프로젝트의 상대 경로를 확인할 수 없어.' }
+        $exclude = git -C $root rev-parse --path-format=absolute --git-path info/exclude
+        if ($LASTEXITCODE -ne 0) { throw 'Git 저장소의 제외 규칙 파일 위치를 찾을 수 없어.' }
+
+        $tracked = git -C $root --literal-pathspecs ls-files -- WorkFlowTH/Local
+        if ($LASTEXITCODE -ne 0) { throw 'Git에서 추적하는 파일 목록을 확인할 수 없어.' }
+        if ($tracked) { throw 'Git이 WorkFlowTH/Local 안의 파일을 이미 추적하고 있어. 설치 전에 해당 파일을 확인해 줘.' }
+
+        $inputRoot = ([string]$prefix).TrimEnd('/')
+        if (-not $inputRoot) { $inputRoot = '.' }
+        $hookPath = git -C $root rev-parse --path-format=absolute --git-path hooks/pre-commit
+        if ($LASTEXITCODE -ne 0) { throw 'Git pre-commit 위치를 찾을 수 없어.' }
+        $customHooks = git -C $root config --get core.hooksPath
+        if ($LASTEXITCODE -gt 1) { throw 'Git Hook 설정을 읽을 수 없어.' }
+        $oldHook = [IO.File]::Exists($hookPath) -and !$customHooks -and (Get-ReleaseHash $hookPath) -eq $legacy.dispatcher
+        if (!$oldHook -and [IO.File]::Exists($hookPath) -and (Read-ComparableText $hookPath) -match 'WorkFlowTH/Hooks/check-input') {
+            throw "기존 Git Hook에서 WorkFlowTH/Hooks/check-input 호출만 제거하고 재실행해 줘: $hookPath"
+        }
     }
-    $inTree = git -C $root rev-parse --is-inside-work-tree
-    if ($LASTEXITCODE -ne 0 -or $inTree -ne 'true') { throw 'Git 작업 트리 안에 있는 Unity 프로젝트를 선택해 줘.' }
-    $prefix = git -C $root rev-parse --show-prefix
-    if ($LASTEXITCODE -ne 0) { throw 'Git 저장소에서 프로젝트의 상대 경로를 확인할 수 없어.' }
-    $exclude = git -C $root rev-parse --path-format=absolute --git-path info/exclude
-    if ($LASTEXITCODE -ne 0) { throw 'Git 저장소의 제외 규칙 파일 위치를 찾을 수 없어.' }
-
-    $tracked = git -C $root --literal-pathspecs ls-files -- WorkFlowTH/Local
-    if ($LASTEXITCODE -ne 0) { throw 'Git에서 추적하는 파일 목록을 확인할 수 없어.' }
-    if ($tracked) { throw 'Git이 WorkFlowTH/Local 안의 파일을 이미 추적하고 있어. 설치 전에 해당 파일을 확인해 줘.' }
-
-    $inputRoot = ([string]$prefix).TrimEnd('/')
-    if (-not $inputRoot) { $inputRoot = '.' }
-    $legacy = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'PreviousRelease.json') -Encoding UTF8 -Raw | ConvertFrom-Json
-    $hookPath = git -C $root rev-parse --path-format=absolute --git-path hooks/pre-commit
-    if ($LASTEXITCODE -ne 0) { throw 'Git pre-commit 위치를 찾을 수 없어.' }
-    $customHooks = git -C $root config --get core.hooksPath
-    if ($LASTEXITCODE -gt 1) { throw 'Git Hook 설정을 읽을 수 없어.' }
-    $oldHook = [IO.File]::Exists($hookPath) -and !$customHooks -and (Get-ReleaseHash $hookPath) -eq $legacy.dispatcher
-    if (!$oldHook -and [IO.File]::Exists($hookPath) -and (Read-ComparableText $hookPath) -match 'WorkFlowTH/Hooks/check-input') {
-        throw "기존 Git Hook에서 WorkFlowTH/Hooks/check-input 호출만 제거하고 재실행해 줘: $hookPath"
-    }
-
     $source = Join-Path $PSScriptRoot 'ProjectFiles'
     if (-not [IO.File]::Exists((Join-Path $source 'AGENTS.md'))) { throw '배포 폴더에서 ProjectFiles/AGENTS.md를 찾을 수 없어.' }
     # 게임 저장소에서 관리하는 문서는 처음 설치할 때만 만든다.
@@ -156,7 +143,13 @@ try {
     $conflicts = @()
     foreach ($file in Get-ChildItem -LiteralPath $source -File -Recurse -Force) {
         $relative = $file.FullName.Substring($source.Length + 1)
-        $target = Join-Path $root $relative
+        if ($relative.Replace('\', '/').StartsWith('Assets/')) {
+            # Unity를 나중에 만들면 에이전트가 이 로컬 사본으로 린터를 연결한다.
+            if ($unity) { $target = Join-Path $unity $relative }
+            else { $target = Join-Path $root "WorkFlowTH/Local/Unity/$($file.Name)" }
+        } else {
+            $target = Join-Path $root $relative
+        }
         Assert-SafeTarget $root $target
         $previous = ''
         $merged = $null
@@ -179,7 +172,7 @@ try {
             $conflicts += $relative
             continue
         }
-        $pending += [pscustomobject]@{ Source = $file.FullName; Target = $target; Name = $relative; Previous = $previous; Merged = $merged }
+        $pending += [pscustomobject]@{ Source = $file.FullName; Target = $target; Name = $target.Substring($root.Length + 1); Previous = $previous; Merged = $merged }
     }
     foreach ($known in $legacy.files.PSObject.Properties) {
         if ($known.Name -cin $projectFiles) { continue }
@@ -207,27 +200,33 @@ try {
         if ([IO.File]::Exists($folder)) { throw "이 위치에 폴더가 필요해: $folder" }
     }
 
-    # 프로젝트가 하위 폴더에 있어도 info/exclude 규칙은 Git 저장소 루트를 기준으로 작성한다.
-    $pattern = '/' + ([string]$prefix).Replace('[', '\[').Replace('*', '\*').Replace('?', '\?') + 'WorkFlowTH/Local/'
-    Add-ExcludeRule $exclude $pattern
-    git -C $root check-ignore -q -- WorkFlowTH/Local/
-    if ($LASTEXITCODE -ne 0) { throw '다른 Git 규칙 때문에 개인 폴더가 제외되지 않았어. 제외 규칙을 확인해 줘.' }
-
+    if ($hasGit) {
+        # 프로젝트가 하위 폴더에 있어도 info/exclude 규칙은 Git 저장소 루트를 기준으로 작성한다.
+        $pattern = '/' + ([string]$prefix).Replace('[', '\[').Replace('*', '\*').Replace('?', '\?') + 'WorkFlowTH/Local/'
+        Add-ExcludeRule $exclude $pattern
+        git -C $root check-ignore -q -- WorkFlowTH/Local/
+        if ($LASTEXITCODE -ne 0) { throw '다른 Git 규칙 때문에 개인 폴더가 제외되지 않았어. 제외 규칙을 확인해 줘.' }
+    }
     Write-Host "설치 대상: $root"
+    if ($unity) { Write-Host "Unity 프로젝트: $unity" }
+    else { Write-Host '기획·아트·TODO를 먼저 설치해. Unity 연결은 첫 Unity 작업까지 보류해.' }
+    if (!$hasGit) { Write-Host 'Git 저장소 감지 안 됨. 나중에 Git을 초기화해도 WorkFlowTH/Local/은 제외돼.' }
     foreach ($entry in $pending) {
         $bytes = $entry.Merged
         if ($null -eq $bytes) { $bytes = [IO.File]::ReadAllBytes($entry.Source) }
         Publish-File $entry.Target $bytes $entry.Previous
         Write-Host "설치한 파일: $($entry.Name)"
     }
-    $registered = @(git -C $root config --local --get-all workflowth.inputRoot)
-    if ($LASTEXITCODE -gt 1) { throw '이전 입력 Hook 설정을 읽을 수 없어.' }
-    if ($registered -ccontains $inputRoot) {
-        git -C $root config --local --fixed-value --unset-all workflowth.inputRoot $inputRoot
-        if ($LASTEXITCODE -ne 0) { throw '이전 입력 Hook 등록을 정리할 수 없어.' }
-    }
-    if ($oldHook -and !@($registered | Where-Object { $_ -cne $inputRoot }).Count -and (Get-ReleaseHash $hookPath) -eq $legacy.dispatcher) {
-        [IO.File]::Delete($hookPath)
+    if ($hasGit) {
+        $registered = @(git -C $root config --local --get-all workflowth.inputRoot)
+        if ($LASTEXITCODE -gt 1) { throw '이전 입력 Hook 설정을 읽을 수 없어.' }
+        if ($registered -ccontains $inputRoot) {
+            git -C $root config --local --fixed-value --unset-all workflowth.inputRoot $inputRoot
+            if ($LASTEXITCODE -ne 0) { throw '이전 입력 Hook 등록을 정리할 수 없어.' }
+        }
+        if ($oldHook -and !@($registered | Where-Object { $_ -cne $inputRoot }).Count -and (Get-ReleaseHash $hookPath) -eq $legacy.dispatcher) {
+            [IO.File]::Delete($hookPath)
+        }
     }
     foreach ($entry in $obsolete) {
         if ((Get-ReleaseHash $entry.Path) -ne $entry.Hash) { throw "설치 중 파일이 변경됐어: $($entry.Path)" }

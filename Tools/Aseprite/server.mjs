@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url';
 const exe = process.argv[2] || process.env.ASEPRITE_PATH;
 const script = join(dirname(fileURLToPath(import.meta.url)), 'pixel-art.lua');
 const fields = {
-  project: {type:'string', description:'Absolute Unity project root with WorkFlowTH installed.'},
+  project: {type:'string', description:'Absolute workspace root containing WorkFlowTH. Unity is optional.'},
   input: {type:'string', description:'Project-relative PNG, JPG, ASE or ASEPRITE file.'}
 };
 const unit = (value, description) => ({type:'number', minimum:0, maximum:1, default:value, description});
@@ -55,7 +55,8 @@ function invoke(name, args) {
   check(exe && isAbsolute(exe) && existsSync(exe), 'Set an absolute Aseprite executable path');
   check(isAbsolute(args.project), 'Provide an absolute project root');
   const root = realpathSync.native(args.project);
-  check(existsSync(join(root,'ProjectSettings','ProjectVersion.txt')), 'Unity project not found');
+  check(existsSync(join(root,'WorkFlowTH','Map.md')) || existsSync(join(root,'ProjectSettings','ProjectVersion.txt')),
+    'WorkFlowTH workspace or Unity project not found');
   const input = inside(root,args.input);
   check(/\.(png|jpe?g|ase|aseprite)$/i.test(input) && statSync(input).isFile(), 'Unsupported input');
   const params = {input,mode:name};

@@ -21,7 +21,7 @@ description: 상반신·전신 일러스트를 게임용 캐릭터 도트로 완
 
 ## 격자가 불규칙한 시안
 
-PNG·JPEG 시안은 에이전트가 Pixel Snapper로 교정한다. Unity 루트에서 `$source`에 시안 경로를 넣는다. 색 제한은 `-Colors`, 고정 팔레트는 `-Palette`에 6자리 HEX 배열로 전달한다. 자동 감지가 틀리면 `-PixelSize`에 원본에서 도트 한 칸이 차지하는 픽셀 수를 지정한다.
+PNG·JPEG 시안은 에이전트가 Pixel Snapper로 교정한다. WorkFlowTH가 설치된 작업 폴더에서 `$source`에 시안 경로를 넣는다. 색 제한은 `-Colors`, 고정 팔레트는 `-Palette`에 6자리 HEX 배열로 전달한다. 자동 감지가 틀리면 `-PixelSize`에 원본에서 도트 한 칸이 차지하는 픽셀 수를 지정한다.
 
 ```powershell
 $snapped = & .\.agents\skills\pixel-art\scripts\Snap.ps1 -Source $source

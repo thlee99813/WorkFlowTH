@@ -1,10 +1,13 @@
 # Unity 게임잼
 
 [팀 규칙](WorkFlowTH/Project/ProjectAgent.md)을 먼저 읽고, `WorkFlowTH/Local/LocalAgent.md`가 있으면 팀 규칙 안에서 적용한다. 개인 선호는 여기에만 기록한다.
-Unity 6000.3.23f1 기준. 기존 게임은 `ProjectSettings/ProjectVersion.txt`와 설치된 패키지를 따른다.
+Unity와 Git이 없어도 기획·아트·TODO를 진행한다. Unity 기본 버전은 6000.3.23f1이다. 기존 게임은 `ProjectSettings/ProjectVersion.txt`와 설치된 패키지를 따른다.
 `.env`와 `.env.*`는 존재와 속성만 확인한다. 공유 예시는 `.env.example`에 둔다.
 
 ## 작업 전
+
+첫 Unity 작업 전에 작업 폴더와 바로 아래에서 `Assets/`, `Packages/`, `ProjectSettings/ProjectVersion.txt`가 함께 있는 프로젝트를 찾는다. 여러 개면 지정한 대상을 쓰고, 모호할 때만 묻는다. Unity 경로는 선택한 프로젝트를 기준으로 해석한다.
+해당 `Assets/`에 `WorkFlowTH.Lint.dll` 또는 `WorkFlowTH.Lint.dll.meta`가 없으면 작업 폴더에서 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\WorkFlowTH\ConnectUnity.ps1`을 실행한다. 하위 프로젝트는 `-Project "폴더명"`을 붙인다.
 
 해당 색인에서 필요한 항목만 연다. 위치를 알면 바로 열고, 분류가 어려울 때만 [전체 색인](WorkFlowTH/Map.md)을 본다. 같은 작업에서 읽은 문서는 변경 시에만 다시 연다.
 
@@ -16,7 +19,7 @@ Unity 6000.3.23f1 기준. 기존 게임은 `ProjectSettings/ProjectVersion.txt`�
 - 시안·초안 → [보관 위치](WorkFlowTH/Temp/Map.md)
 - 브랜치 선택·커밋·병합·Push → [팀 Git 절차](.agents/skills/team-commit/SKILL.md)
 
-구현 전 브랜치와 기존 변경을 확인한다. 지정한 대상과 씬 연결부터 살피고 기존 컴포넌트를 활용해 필요한 부분만 직접 수정한다. 플레이가 달라지는 미정 사항만 묻는다. 수정안만 요청하면 원인·위치·전후를 보여준다.
+Git 저장소에서는 구현 전 브랜치와 기존 변경을 확인한다. 지정한 대상과 씬 연결부터 살피고 기존 컴포넌트를 활용해 필요한 부분만 직접 수정한다. 플레이가 달라지는 미정 사항만 묻는다. 수정안만 요청하면 원인·위치·전후를 보여준다.
 
 ## 완료 확인
 

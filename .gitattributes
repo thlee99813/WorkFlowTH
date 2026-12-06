@@ -1,0 +1,2 @@
+# GitHub에서 파일 하나만 내려받아도 cmd.exe에 필요한 CRLF를 보존한다.
+/Setup.bat -text whitespace=cr-at-eol
