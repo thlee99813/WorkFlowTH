@@ -1,30 +1,76 @@
 # WorkFlowTH
 
-Windows에서 Unity 6000.3.23f1을 기준으로 사용하는 게임잼용 작업 지침이다. 게임 저장소에 설치하면 팀이 씬·프리팹 작업 방식, 시스템 Spec, 커밋 형식을 공유한다.
+Windows에서 Unity 게임잼을 준비하는 팀을 위한 작업 지침과 도구 모음이다. 기획과 아트는 빈 폴더에서 시작하고, Unity 프로젝트를 만들면 같은 폴더에서 구현을 이어 간다. 기존 게임에도 설치할 수 있다.
 
-## 설치와 업데이트
+**[Setup.bat 다운로드](https://raw.githubusercontent.com/thlee99813/WorkFlowTH/main/Setup.bat)** · [팀 작업 지침](ProjectFiles/AGENTS.md) · [전체 색인](ProjectFiles/WorkFlowTH/Map.md)
 
-기존 게임은 설치 후에도 `ProjectSettings/ProjectVersion.txt`에 기록된 Unity 버전을 사용한다.
+## 시작하기
 
-설치한 게임 프로젝트에서 Codex는 구현 요청을 받으면 파일을 직접 수정한다. 변경안을 먼저 보려면 “수정안만 보여줘”라고 요청한다.
+1. `Setup.bat`을 저장한다. 브라우저에 코드가 보이면 **Ctrl+S**로 파일 이름을 `Setup.bat`으로 저장한다. 확장자가 `.txt`로 끝나지 않는지 확인한다.
+2. 아래 표에서 상황에 맞는 폴더를 고른다. 그 안에 `Setup.bat`을 넣고 더블클릭하거나, 폴더를 `Setup.bat` 위로 끌어 놓는다.
+3. 설치가 끝나면 에이전트에서 **작업 폴더**(`AGENTS.md`가 있는 위치)를 열고 새 대화를 시작한다. Codex의 환경 파일 보호를 사용하려면 프로젝트를 신뢰하고 `/hooks` 또는 설정 → Hooks에서 해당 Hook을 검토하고 신뢰한다.
 
-1. Git for Windows를 설치하고 게임 저장소 밖에 WorkFlowTH를 복제한다.
-2. Git 작업 트리에 있는 Unity 프로젝트 폴더를 `Setup.bat` 위로 끌어 놓는다. 각 팀원은 자기 복제본에서 한 번 실행한다.
-3. 팀원 한 명이 설치된 `AGENTS.md`, `.agents/`, `.codex/`, `WorkFlowTH/`의 공유 파일과 린터 DLL·메타 파일을 게임 저장소에 커밋한다. 개인 지침은 Git에서 제외된 `WorkFlowTH/Local/LocalAgent.md`에 둔다.
-4. Agemt에서 Unity 프로젝트를 열고 프로젝트를 신뢰한다. CLI의 `/hooks` 또는 데스크톱의 설정 → Hooks에서 새 Hook을 검토하고 신뢰한다.
+| 현재 상태 | 설치할 폴더 | 설치 결과 |
+| --- | --- | --- |
+| 게임을 구상하는 중 | 빈 작업 폴더 | 공통 지침과 기획 문서, TODO·아트 스킬을 준비한다. Unity와 Git은 필요 없다. |
+| 기존 Unity 게임이 있음 | `Assets`, `Packages`, `ProjectSettings`가 있는 프로젝트 루트 | 공통 파일과 함께 `Assets/`에 린터 DLL과 `.meta`를 설치한다. |
+| 작업 폴더 바로 아래에 Unity 프로젝트가 하나 있음 | 상위 작업 폴더 | 지침은 상위에 두고 린터는 하위 프로젝트에 설치한다. |
 
-업데이트는 배포 저장소에서 `git pull --ff-only` 후 Setup을 다시 실행한다. 최초 배포본(`1a74ce3`)부터 main에 배포한 원본 파일을 업데이트 대상으로 지원한다. 팀이 수정한 파일과 충돌하면 교체 전에 멈추고 경로를 표시한다. 기존 `.codex/hooks.json`에는 환경 파일 보호 Hook을 한 번만 추가한다. 게임별 팀 규칙과 팀 TODO, Spec 색인은 처음 설치할 때만 만든다. 기존 개인 파일은 보존한다.
+단독 실행은 인터넷을 통해 이 저장소의 최신 `main` ZIP을 받아 `%LOCALAPPDATA%\WorkFlowTH\Releases`에 보관하고 설치기를 실행한다. 저장소 전체를 복제해 둔 경우에는 그 안의 `Setup.bat`이 로컬 배포본을 사용한다. 이때 더블클릭하면 설치할 폴더 경로를 묻는다.
 
-게임별 팀 규칙은 [ProjectAgent.md](ProjectFiles/WorkFlowTH/Project/ProjectAgent.md)에 적고 게임 저장소에 커밋한다. 배포용 `AGENTS.md`를 이미 편집했다면 게임별 규칙을 `WorkFlowTH/Project/ProjectAgent.md`에 옮긴다. 옮긴 내용을 확인하고 `AGENTS.md`를 해당 버전의 원본으로 되돌린 뒤 Setup을 실행한다.
+## 나중에 Unity를 만들 때
+
+예를 들어 `Strategy_jam_00`에 먼저 설치하고 Unity Hub에서 그 아래에 `Game` 프로젝트를 만든다. 에이전트에서는 계속 `Strategy_jam_00`을 연다.
+
+```text
+Strategy_jam_00/
+├── AGENTS.md
+├── CLAUDE.md
+├── .agents/
+├── .codex/
+├── WorkFlowTH/
+└── Game/
+    ├── Assets/
+    ├── Packages/
+    └── ProjectSettings/
+        └── ProjectVersion.txt
+```
+
+`Strategy_jam_00` 자체가 Unity 프로젝트가 되어도 된다. 기본 기준은 Unity 6000.3.23f1이며 기존 게임의 버전은 변경하지 않는다.
+
+- 첫 Unity 작업을 요청하면 에이전트가 [연결 스크립트](ProjectFiles/WorkFlowTH/ConnectUnity.ps1)로 미리 받아 둔 린터를 설치한다. 폴더를 열기만 해서는 실행되지 않는다.
+- 하위 프로젝트가 여러 개면 작업할 폴더 이름을 알려 준다. 예를 들어 “Game 프로젝트의 시작 씬에 타이틀 UI를 만들어 줘”라고 요청한다.
+- 직접 연결하려면 작업 폴더에서 아래 명령을 실행한다. 프로젝트가 작업 폴더 자체라면 `-Project "Game"`을 생략한다.
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\WorkFlowTH\ConnectUnity.ps1 -Project "Game"
+```
+
+## 팀 공유와 업데이트
+
+각 팀원은 자기 PC에서 한 번씩 설치한다. Git을 쓴다면 작업 폴더 전체를 저장소에 포함한다. Setup은 Git 저장소를 생성하거나 원격에 올리지 않는다.
+
+| 구분 | 경로 |
+| --- | --- |
+| 팀에서 커밋할 파일 | `AGENTS.md`, `CLAUDE.md`, `.agents/`, `.codex/`, `WorkFlowTH/`의 공유 파일, Unity의 `Assets/WorkFlowTH.Lint.dll`과 `.meta` |
+| 게임별 합의와 진행 상황 | [팀 규칙](ProjectFiles/WorkFlowTH/Project/ProjectAgent.md), [팀 TODO](ProjectFiles/WorkFlowTH/Project/TODO.md), [시스템 Spec](ProjectFiles/WorkFlowTH/Specs/Map.md) |
+| 개인 지침과 작업물 | `WorkFlowTH/Local/LocalAgent.md`, `WorkFlowTH/Local/References/`, `WorkFlowTH/Local/Temp/`. 나중에 Git을 초기화해도 `WorkFlowTH/Local/`은 제외된다. |
+
+업데이트하려면 원래 작업 폴더에 단독 Setup을 다시 실행한다. 복제본을 쓰면 먼저 배포 저장소에서 `git pull --ff-only`를 실행한다.
+
+- 최초 배포본(`1a74ce3`)부터 알려진 원본만 교체한다. 팀에서 수정한 공유 파일이 있으면 교체 전에 멈추고 충돌 경로를 표시한다.
+- 게임별 팀 규칙, TODO, Spec 색인과 개인 파일은 보존한다. 기존 `.codex/hooks.json`에는 환경 파일 보호 Hook을 한 번만 추가한다.
+- 팀 규칙을 `AGENTS.md`에 직접 적었다면 `WorkFlowTH/Project/ProjectAgent.md`로 옮긴다. 내용을 확인한 뒤 `AGENTS.md`를 해당 버전의 배포 원본으로 되돌리고 다시 설치한다.
 
 ## 게임 설명으로 시작하기
 
-1. 설치한 게임 프로젝트에서 “우리가 만드는 게임은 …”처럼 자유롭게 설명한다. [팀 TODO 스킬](ProjectFiles/.agents/skills/team-todo/SKILL.md)이 한 번에 2~3개씩 핵심 질문을 좁힌다.
+1. 작업 폴더에서 “우리가 만드는 게임은 …”처럼 자유롭게 설명한다. [팀 TODO 스킬](ProjectFiles/.agents/skills/team-todo/SKILL.md)이 한 번에 2~3개씩 핵심 질문을 좁힌다.
 2. 한 판의 범위와 담당자를 정하면 기획 문서와 [팀 TODO](ProjectFiles/WorkFlowTH/Project/TODO.md)에 기능별 세부 작업, 시작 전 질문, 완료 조건을 기록한다. 게임 저장소에 팀과 공유한다.
 3. “○○ 작업 시작하자”라고 하면 남은 세부 질문에 답한 뒤 해당 작업을 구현하고 검증한다. “뭐 남았지?”로 진행 상황을 확인한다.
 
 ## 작업 흐름
 
+- 구현을 요청하면 에이전트가 파일을 직접 수정한다. 변경안을 먼저 보려면 “수정안만 보여줘”라고 요청한다.
 - [작업별 바로가기](ProjectFiles/AGENTS.md#작업-전)에서 해당 폴더의 색인을 연다. 작업 분류가 어려우면 [전체 색인](ProjectFiles/WorkFlowTH/Map.md)을 본다.
 - 시스템 동작이 바뀌면 게임의 Spec을 갱신한다. 시안은 `WorkFlowTH/Temp/`, 개인 작업물은 `WorkFlowTH/Local/Temp/`에 둔다.
 - Unity가 컴파일할 때 [린터 규칙](ProjectFiles/WorkFlowTH/Lint/Rules.md)에 따라 경고를 표시한다. Git 훅은 Unity를 실행하지 않는다.
@@ -34,13 +80,13 @@ Windows에서 Unity 6000.3.23f1을 기준으로 사용하는 게임잼용 작업
 - [캐릭터 스킬](ProjectFiles/.agents/skills/character-illustration/SKILL.md)은 화풍과 개별 디자인을 구분한다. 개인 레퍼런스는 게임의 `WorkFlowTH/Local/References/Style/`과 `Characters/`에 둔다. Setup은 이 두 폴더를 만들고 기존 이미지를 보존한다.
 - 상반신 일러스트 한 장에 “이 캐릭터를 도트화해 줘”라고 요청하면 [픽셀 아트 스킬](ProjectFiles/.agents/skills/pixel-art/SKILL.md)이 [전신 원화 준비부터 게임용 도트 완성까지](ProjectFiles/WorkFlowTH/Art/CharacterSprite.md) 이어서 진행한다. 불규칙한 격자만 Pixel Snapper로 교정한다. Aseprite에서 마무리해 투명 PNG 한 장과 편집 파일을 만든다.
 - `Setup.bat`은 Windows x64용 [Pixel Snapper 1.0.0](https://github.com/Hugo-Dz/spritefusion-pixel-snapper/tree/eae587e790dd958d1a8ff35a4ea4a7641d74fcfc)을 게임의 `WorkFlowTH/Local/Tools/PixelSnapper/1.0.0/`에 설치한다. 실행 파일과 중간 PNG는 게임 Git에서 제외된다. [MIT 고지](Tools/PixelSnapper/LICENSE)와 [의존성 고지](Tools/PixelSnapper/THIRD-PARTY.txt)를 함께 배포한다.
-- 이 저장소의 `Tools/Aseprite/`에는 Aseprite 배치 모드를 호출하는 로컬 MCP 서버가 있다. `inspect_sprite`와 `pixelize`만 제공한다. 실행 중인 에디터의 미저장 내용은 사용하지 않는다.
+- Unity를 만들기 전에도 도트를 제작할 수 있다. `Tools/Aseprite/`에는 Aseprite 배치 모드를 호출하는 로컬 MCP 서버가 있다. `inspect_sprite`와 `pixelize`만 제공한다. 실행 중인 에디터의 미저장 내용은 사용하지 않는다.
 
 ### Aseprite MCP 자동 등록
 
-1. `Setup.bat`은 게임 설치 후 일반 설치판과 Steam 라이브러리에서 Aseprite를 찾는다. 설치 경로가 다르면 `ASEPRITE_PATH`에 실행 파일의 전체 경로를 지정한다.
+1. `Setup.bat`은 작업 폴더 설정 후 일반 설치판과 Steam 라이브러리에서 Aseprite를 찾는다. 설치 경로가 다르면 `ASEPRITE_PATH`에 실행 파일의 전체 경로를 지정한다.
 2. Aseprite 1.3과 Node.js 22 이상을 준비한다. Codex에 포함된 Node.js도 사용할 수 있다. Setup은 설치된 Codex CLI와 Claude Code CLI 각각의 사용자 설정에 `aseprite`를 등록한다. 이 설정은 해당 PC의 다른 프로젝트에서도 사용한다. 경로는 게임 저장소에 기록하지 않는다.
-3. 새로 등록한 앱을 다시 연다. `codex mcp get aseprite` 또는 `claude mcp get aseprite`로 확인한다. 서버는 이 WorkFlowTH 복제본의 파일을 사용하므로 폴더를 유지한다.
+3. 새로 등록한 앱을 다시 연다. `codex mcp get aseprite` 또는 `claude mcp get aseprite`로 확인한다. 서버가 참조하는 배포 캐시 또는 복제본 폴더는 유지한다.
 
 기존에 같은 이름의 서버가 있으면 설정과 활성 상태를 유지한다. 복제본을 이동했다면 기존 등록 경로를 확인하고 해당 도구에서 갱신한다. 필요한 프로그램이 없거나 등록에 실패해도 기본 설치는 끝난다. 필요한 도구를 준비한 후 Setup을 다시 실행한다. 자동 등록을 생략하려면 실행 전에 환경 변수 `WORKFLOWTH_SKIP_MCP`를 `1`로 지정한다.
 
