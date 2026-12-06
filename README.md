@@ -2,11 +2,11 @@
 
 Windows에서 Unity 게임잼을 준비하는 팀을 위한 작업 지침과 도구 모음이다. 기획과 아트는 빈 폴더에서 시작하고, Unity 프로젝트를 만들면 같은 폴더에서 구현을 이어 간다. 기존 게임에도 설치할 수 있다.
 
-**[Setup.bat 다운로드](https://raw.githubusercontent.com/thlee99813/WorkFlowTH/main/Setup.bat)** · [팀 작업 지침](ProjectFiles/AGENTS.md) · [전체 색인](ProjectFiles/WorkFlowTH/Map.md)
+**[⬇ Setup.bat 다운로드](https://github.com/thlee99813/WorkFlowTH/releases/latest/download/Setup.bat)** · [릴리스 노트](https://github.com/thlee99813/WorkFlowTH/releases/latest) · [팀 작업 지침](ProjectFiles/AGENTS.md) · [전체 색인](ProjectFiles/WorkFlowTH/Map.md)
 
 ## 시작하기
 
-1. `Setup.bat`을 저장한다. 브라우저에 코드가 보이면 **Ctrl+S**로 파일 이름을 `Setup.bat`으로 저장한다. 확장자가 `.txt`로 끝나지 않는지 확인한다.
+1. 위의 **Setup.bat 다운로드**를 누른다. 저장소 전체를 복제할 필요는 없다.
 2. 아래 표에서 상황에 맞는 폴더를 고른다. 그 안에 `Setup.bat`을 넣고 더블클릭하거나, 폴더를 `Setup.bat` 위로 끌어 놓는다.
 3. 설치가 끝나면 에이전트에서 **작업 폴더**(`AGENTS.md`가 있는 위치)를 열고 새 대화를 시작한다. Codex의 환경 파일 보호를 사용하려면 프로젝트를 신뢰하고 `/hooks` 또는 설정 → Hooks에서 해당 Hook을 검토하고 신뢰한다.
 
@@ -16,7 +16,7 @@ Windows에서 Unity 게임잼을 준비하는 팀을 위한 작업 지침과 도
 | 기존 Unity 게임이 있음 | `Assets`, `Packages`, `ProjectSettings`가 있는 프로젝트 루트 | 공통 파일과 함께 `Assets/`에 린터 DLL과 `.meta`를 설치한다. |
 | 작업 폴더 바로 아래에 Unity 프로젝트가 하나 있음 | 상위 작업 폴더 | 지침은 상위에 두고 린터는 하위 프로젝트에 설치한다. |
 
-단독 실행은 인터넷을 통해 이 저장소의 최신 `main` ZIP을 받아 `%LOCALAPPDATA%\WorkFlowTH\Releases`에 보관하고 설치기를 실행한다. 저장소 전체를 복제해 둔 경우에는 그 안의 `Setup.bat`이 로컬 배포본을 사용한다. 이때 더블클릭하면 설치할 폴더 경로를 묻는다.
+릴리스 버전은 `Setup.bat`의 버전이다. 단독으로 실행하면 이 저장소의 **최신 `main`** ZIP을 내려받아 `%LOCALAPPDATA%\WorkFlowTH\Releases`에 보관하고 설치기를 실행한다. 저장소 전체를 복제해 둔 경우에는 그 안의 `Setup.bat`이 로컬 배포본을 사용한다. 이때 더블클릭하면 설치할 폴더 경로를 묻는다.
 
 ## 나중에 Unity를 만들 때
 
