@@ -8,6 +8,7 @@ Unity와 Git이 없어도 기획·아트·TODO를 진행한다. Unity 기본 버
 
 첫 Unity 작업 전에 작업 폴더와 바로 아래에서 `Assets/`, `Packages/`, `ProjectSettings/ProjectVersion.txt`가 함께 있는 프로젝트를 찾는다. 여러 개면 지정한 대상을 쓰고, 모호할 때만 묻는다. Unity 경로는 선택한 프로젝트를 기준으로 해석한다.
 해당 `Assets/`에 `WorkFlowTH.Lint.dll` 또는 `WorkFlowTH.Lint.dll.meta`가 없으면 작업 폴더에서 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\WorkFlowTH\ConnectUnity.ps1`을 실행한다. 하위 프로젝트는 `-Project "폴더명"`을 붙인다.
+[Spec 색인](WorkFlowTH/Specs/Map.md)의 표가 비어 있고 초기 작성 기록이 없으면, 요청 작업 전에 [초기 Spec 작성](WorkFlowTH/Design/SystemSpec.md#초기-spec-작성)을 한 번 진행한다고 알리고 수행한다.
 
 해당 색인에서 필요한 항목만 연다. 위치를 알면 바로 열고, 분류가 어려울 때만 [전체 색인](WorkFlowTH/Map.md)을 본다. 같은 작업에서 읽은 문서는 변경 시에만 다시 연다.
 
