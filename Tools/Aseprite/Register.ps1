@@ -69,7 +69,7 @@ function Register-Server([string]$Client, [string]$Cli) {
     } else {
         $response = & $Cli mcp get aseprite 2>&1 | Out-String
         $exists = $LASTEXITCODE -eq 0
-        if (!$exists -and $response -notmatch '(?i)no (?:MCP )?server found|server .?aseprite.? (?:not found|does not exist)') {
+        if (!$exists -and $response -notmatch '(?i)no (?:MCP )?server (?:found|named)|server .?aseprite.? (?:not found|does not exist)') {
             throw '기존 MCP 등록 상태 확인 실패.'
         }
         $add = @('mcp', 'add', '--scope', 'user', '--transport', 'stdio', 'aseprite', '--')
