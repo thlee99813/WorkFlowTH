@@ -90,9 +90,9 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\WorkFlowTH\ConnectUnit
 
 업데이트하려면 원래 작업 폴더에 단독 Setup을 다시 실행한다. 복제본을 쓰면 먼저 배포 저장소에서 `git pull --ff-only`를 실행한다.
 
-- 최초 배포본(`1a74ce3`)부터 알려진 원본만 교체한다. 팀에서 수정한 공유 파일이 있으면 교체 전에 멈추고 충돌 경로를 표시한다.
+- 최초 배포본(`1a74ce3`)부터 알려진 원본만 교체한다. 팀에서 수정한 공유 파일은 건너뛰고 경로를 표시한다. 나머지 파일은 갱신한다.
 - 게임별 팀 규칙, TODO, Spec 색인과 개인 파일은 보존한다. 기존 `.codex/hooks.json`에는 환경 파일 보호 Hook을 한 번만 추가한다.
-- 팀 규칙을 `AGENTS.md`에 직접 적었다면 `WorkFlowTH/Project/ProjectAgent.md`로 옮긴다. 내용을 확인한 뒤 `AGENTS.md`를 해당 버전의 배포 원본으로 되돌리고 다시 설치한다.
+- 팀 규칙을 `AGENTS.md`에 직접 적었다면 `WorkFlowTH/Project/ProjectAgent.md`로 옮긴다. `AGENTS.md`를 수정한 채로 두면 이후 업데이트에서 건너뛴다. 다시 업데이트를 받으려면 해당 버전의 배포 원본으로 되돌리고 설치한다.
 
 ## TODO List 제작
 

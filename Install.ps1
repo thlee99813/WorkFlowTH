@@ -149,6 +149,8 @@ try {
     $pending = @()
     $obsolete = @()
     $conflicts = @()
+    # 팀에서 수정한 공유 파일은 그대로 두고 나머지만 갱신한다.
+    $kept = @()
     foreach ($file in Get-ChildItem -LiteralPath $source -File -Recurse -Force) {
         $relative = $file.FullName.Substring($source.Length + 1)
         if ($relative.Replace('\', '/').StartsWith('Assets/')) {
@@ -175,7 +177,7 @@ try {
             if ($relative.Replace('\', '/') -ceq '.codex/hooks.json') {
                 $merged = Merge-ProjectHooks $target $file.FullName
                 if ($null -eq $merged) { continue }
-            } elseif (!$known -or $known.Value -notcontains $previous) { $conflicts += $relative; continue }
+            } elseif (!$known -or $known.Value -notcontains $previous) { $kept += $relative; continue }
         } elseif ([IO.Directory]::Exists($target)) {
             $conflicts += $relative
             continue
@@ -191,10 +193,10 @@ try {
         if (![IO.File]::Exists($target)) { continue }
         $hash = Get-ReleaseHash $target
         if ($known.Value -contains $hash) { $obsolete += [pscustomobject]@{ Path = $target; Hash = $hash } }
-        else { $conflicts += $known.Name }
+        else { $kept += $known.Name }
     }
     if ($conflicts.Count) {
-        throw ("기존 공유 파일과 충돌. 다음 경로 확인 후 재실행 필요." + [Environment]::NewLine + ($conflicts -join [Environment]::NewLine))
+        throw ("파일 경로에 폴더 존재. 다음 경로 확인 후 재실행 필요." + [Environment]::NewLine + ($conflicts -join [Environment]::NewLine))
     }
 
     $localAgent = Join-Path $root 'WorkFlowTH/Local/LocalAgent.md'
@@ -252,6 +254,9 @@ try {
     }
     if ($pending | Where-Object { $_.Name.Replace('\', '/') -eq '.codex/hooks.json' }) {
         Write-Host 'Codex .env 보호 Hook : 등록 완료. 최초 사용 전 설정 > Hooks 또는 /hooks에서 검토 및 신뢰 필요.'
+    }
+    if ($kept.Count) {
+        Write-Warning ("팀에서 수정한 파일 $($kept.Count)개는 건너뜀. 배포본의 새 내용이 필요하면 직접 반영." + [Environment]::NewLine + ($kept -join [Environment]::NewLine))
     }
     if ($pending.Count -or $obsolete.Count) {
         Write-Host "반영 완료. 설치·갱신 $($pending.Count)개, 정리 $($obsolete.Count)개."
