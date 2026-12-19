@@ -126,6 +126,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\WorkFlowTH\ConnectUnit
 
 - 일반 작업은 `main`에서 진행한다. 실험이나 여러 기능에 영향을 주는 구조 변경은 짧게 쓸 작업 브랜치로 분리한다.
 - Fetch → Commit → Pull(Merge) → 검증 → 원격 `main` Push까지 포함한다. 임시 브랜치는 최신 `main`에 병합한다. Rebase와 강제 Push는 금지한다.
+- 팀 TODO의 작업은 [세부 작업 하나를 커밋 하나로](ProjectFiles/.agents/skills/team-commit/SKILL.md#todo-단위-커밋) 올린다.
 - 충돌하면 양쪽의 동작과 영향을 설명하고 사용자가 선택한 결과를 반영한다.
 
 ## 환경 파일 보호
